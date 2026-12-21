@@ -1,0 +1,94 @@
+---
+id: "0001"
+title: "ビルドシステム設計における未決の検討課題バックログ"
+status: open
+date: 2026-12-22
+---
+
+# RFC 0001: 未決の検討課題バックログ
+
+議論の中で出てきた未決論点をここに集約する。解決した項目は対応する ADR（`meta/decisions/`）に昇格させ、ここには「解決済み → ADR XXXX」と記録する。
+
+## Forward Build（Layer 0〜4）に関する論点
+
+### Q1. 対象システムの性質（UI / OS依存 vs コアロジック）
+- **影響範囲**: Layer 0（Conformance Tests）、Layer 4（検証戦略）
+- **論点**: CLI / シェルのようなコアロジック中心であれば入出力フィクスチャで強力に振る舞い冪等性を担保できるが、OS固有API・シグナル・UI・対話性が高い部分は別の検証ハーネスが必要になる。
+- **ステータス**: `open`
+
+### Q2. 仕様変更時の再生成戦略（Clean Rebuild vs Patch / Reconcile）
+- **影響範囲**: Layer 2、Layer 3、コンテキスト設計
+- **論点**:
+  - **Clean Rebuild（ユニット単位の再生成）**: ドリフトが減るが、厳格なモジュール境界と Target Plan が必須。
+  - **Patch / Reconcile（既存生成コードを渡して差分更新）**: 局所修正に強いが、段階的なコード劣化や手癖の蓄積リスクがある。
+- **ステータス**: `open`
+
+### Q3. 仕様（Layer 0）の抽象度・形式化の許容ライン
+- **影響範囲**: Layer 0、決定論的生成の範囲
+- **論点**: 自然言語（EARS記法などの構造化Markdown）中心で軽く書くか、データ構造・プロトコル・契約に TypeSpec / Protobuf / JSON Schema / CUE 等をどこまで積極導入するか。
+- **メモ**: 抽象的すぎるとプラットフォーム間で解釈がブレる。具体的すぎると特定言語に引っ張られ、書くコストも増える。
+- **ステータス**: `open`
+
+### Q4. 既存ツールスタックの具体選定と最小 PoC スコープ
+- **影響範囲**: Layer 0〜4、`tools/`
+- **論点**: GitHub Spec Kit / OpenSpec / Tessl 思想のどれをテンプレートのベースにするか。ビルドオーケストレーションを初期から Bazel / Buck2 / Nix に寄せるか、`just` / `Task` / 軽量スクリプト + `build.lock.json` で最小検証するか。
+- **ステータス**: `open`
+
+## Reverse Spec / Lifting（Layer -1）に関する論点
+
+### Q5. Fork の運用形態（Hard Fork vs Tracking Fork）
+- **影響範囲**: Layer -1 全体、`provenance.json`、`sync.lock.json`、`specs/baseline/` と `divergences/` の運用
+- **論点**:
+  - **Hard Fork**: 1回解析して切り離す。`provenance` や追従機構を大幅に簡素化できる。
+  - **Tracking Fork**: Upstream の更新を継続的に取り込む。Spec レイヤでの 3-way merge（`git diff` → 影響シンボル特定 → `provenance` 逆引き → Delta 提案）が必要。
+- **ステータス**: `open`
+
+### Q6. 解析対象の規模・言語・既存テストの充実度
+- **影響範囲**: Layer -1A（解析器選定）、Layer -1B（Oracle化）
+- **論点**: 既存テストが厚ければそのまま Characterization Tests として転用しやすい。テストが薄い場合、ファジングやサンプル実行トレースの自動収集基盤が必要になる。また、解析対象言語に合わせて Tree-sitter / SCIP / CodeQL / Joern 等を選定する。
+- **ステータス**: `open`
+
+### Q7. `observed-spec` の粒度と人間レビュー（Triage）の負荷
+- **影響範囲**: Layer -1C、Layer -1D
+- **論点**: 条項と `provenance` が細かすぎると Upstream 変更で壊れやすくレビュー負荷も爆発する。粗すぎると再解析コストとコンテキスト量が増える。「公開シンボル / ファイル / テストケース単位」を起点に調整する。
+- **ステータス**: `open`
+
+## スキーマ・運用詳細に関する論点
+
+### Q8. `build.lock.json` / `plan.yaml` / `provenance.json` / `triage.yaml` の具体フォーマット
+- **影響範囲**: Layer -1、Layer 1、Layer 2、`tools/`
+- **論点**: ハッシュ対象に含める要素（特に LLM モデルバージョン変更・プロンプトテンプレート変更時に全再生成を走らせるか、任意トリガーにするか）。
+- **ステータス**: `open`
+
+### Q9. 生成コードの手動ホットフィックス／外部PRをどう扱うか
+- **影響範囲**: Layer 2、Layer 3、Layer 4、`targets/` 外部公開運用
+- **論点**: 原則編集禁止だが、緊急検証・デバッグや、`targets/` を外部公開した場合に外部コントリビュータからの PR が直接コードへ入ったときの検知・`specs/` 側への逆反映（Backport）フローをどうするか。
+- **ステータス**: `open`
+
+## `meta/` 運用・保存・公開境界に関する論点
+
+### Q10. `meta/` の自動コミットと履歴肥大化防止の両立
+- **影響範囲**: `meta/`、`AGENTS.md`、リポジトリ構成・Git運用
+- **論点**: 正確性・再現性より保存を優先して自動コミットしたいが、`main` の履歴が爆発するのは避けたい。
+- **詳細・選択肢**: [0002-meta-auto-commit-strategy.md](0002-meta-auto-commit-strategy.md)
+- **ステータス**: `open`
+
+### Q11. マルチリポジトリ配置（兄弟 vs 親ネスト）と `AGENTS.md` 共有方針
+- **影響範囲**: リポジトリ構成、`AGENTS.md`、`meta/`、`specs/`、`targets/`
+- **論点**: `git submodule` なしの別リポジトリ構成にする際、兄弟配置と親ワークスペース配下へのネスト配置のどちらを採用するか。また `AGENTS.md` をどう共有・分離するか。
+- **詳細・選択肢**: [0003-multi-repo-workspace-layout.md](0003-multi-repo-workspace-layout.md)
+- **ステータス**: `open`
+
+### Q12. `targets/` のみ外部公開する場合の情報境界・管理ファイルの置き場
+- **影響範囲**: Layer 1、Layer 2、Layer 3、Layer 4、`AGENTS.md`、公開リポジトリ構成
+- **論点**: メタビルドシステム（親 / `meta/` / `specs/` / `lifting/` / `tools/`）を非公開にしたまま `targets/<platform>/` のみ外部公開する場合、以下をどう分離するか。
+  - `profile.md` / `plan.yaml` / `build.lock.json` を公開repo外（非公開側）へ外出しするか
+  - 公開repoの `AGENTS.md` を親から完全に切り離す（公開コントリビュータ向けにする）か
+  - `specs/schemas/`・`specs/conformance/` 由来の成果物をどこまでネイティブ化して公開repoに含めるか
+- **詳細**: [0003-multi-repo-workspace-layout.md](0003-multi-repo-workspace-layout.md)
+- **ステータス**: `open`
+
+### Q13. テンプレートリポジトリの命名と再利用方式（Template vs Fork）
+- **影響範囲**: リポジトリ構成、GitHub運用
+- **結論**: リポジトリ名を `llm-build-template`（`git@github.com:buchio/llm-build-template.git`）とし、Fork ではなく GitHub Template Repository として運用する → [ADR 0006](../decisions/0006-template-repository.md)
+- **ステータス**: `resolved`
