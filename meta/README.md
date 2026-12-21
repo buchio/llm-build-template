@@ -14,12 +14,15 @@
   - [0004-reverse-spec-lifting-and-triage.md](decisions/0004-reverse-spec-lifting-and-triage.md)
   - [0005-meta-docs-isolation.md](decisions/0005-meta-docs-isolation.md)
   - [0006-template-repository.md](decisions/0006-template-repository.md)
+  - [0007-contract-first-and-target-bound-toolchain.md](decisions/0007-contract-first-and-target-bound-toolchain.md)
 - `rfcs/` — 未決の検討課題・比較検討・設計提案
   - [0001-open-questions.md](rfcs/0001-open-questions.md) — 現在の未決論点バックログ
   - [0002-meta-auto-commit-strategy.md](rfcs/0002-meta-auto-commit-strategy.md) — `meta/` の自動コミットと履歴肥大化防止の折衷案
   - [0003-multi-repo-workspace-layout.md](rfcs/0003-multi-repo-workspace-layout.md) — git submodule なしのマルチrepo配置と `AGENTS.md` 共有
+  - [0004-tool-agnostic-phase-contracts.md](rfcs/0004-tool-agnostic-phase-contracts.md) — テンプレート段階でのツール非拘束化（入出力契約のみ定義）
 - `notes/` — 対話・ブレスト・調査ログの要約
   - [2026-12-22-initial-build-system-exploration.md](notes/2026-12-22-initial-build-system-exploration.md)
+  - [2026-12-22-tool-agnostic-template-design.md](notes/2026-12-22-tool-agnostic-template-design.md)
 
 ## ドキュメント運用ルール
 

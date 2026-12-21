@@ -13,7 +13,7 @@
 flowchart TD
     subgraph Lifting["Layer -1: Reverse Spec / Lifting (Fork元がある場合)"]
         U["Upstream Repo (Pin留めSHA)"]
-        P1["-1A: Structural Indexing (決定論的解析 / LLMなし)"]
+        P1["-1A: Structural Indexing (決定論的抽出 / ツール不問)"]
         P2["-1B: Behavioral Harvesting (既存システムをOracle化)"]
         P3["-1C: Reverse Spec Extraction (ボトムアップLLM要約)"]
         OBS["Observed Spec (+分類タグ + provenance)"]
@@ -54,15 +54,15 @@ flowchart TD
 
 | レイヤー | 名前 | 役割 | 決定性 |
 | :--- | :--- | :--- | :--- |
-| **Layer -1A** | Structural Indexing | Tree-sitter / SCIP / LSP / CodeQL 等で AST・依存DAG・コールグラフ・外部I/O境界を抽出 | 決定論的 |
+| **Layer -1A** | Structural Indexing | AST・依存DAG・コールグラフ・外部I/O境界を抽出し、網羅性証跡を付す（手段は不問、規模に応じて決定論的解析を優先） | 決定論的（優先） |
 | **Layer -1B** | Behavioral Harvesting | 既存システムを Oracle として実行し、入出力フィクスチャ（Characterization Test Vectors）を採取 | 動的実行 |
 | **Layer -1C** | Reverse Spec Extraction | 依存DAGの葉からボトムアップに `observed-spec` を生成。`CONTRACT` / `QUIRK` / `IMPL_DETAIL` / `UNKNOWN` と `provenance` を付与 | LLM（非決定的） |
 | **Layer -1D** | Triage & Promotion | 人間が `ADOPT` / `DROP` / `DIVERGE` を仕分け、`baseline/` と `divergences/` に昇格 | 人間判断 |
 | **Layer 0** | Canonical Spec | アプリの単一真実源（原則・要件・スキーマ・言語非依存 Conformance Tests）。Fork 時は `baseline/` と `divergences/` を分離 | 正典（Git管理） |
-| **Layer 1** | Target Profile | プラットフォームごとの言語イディオム・設計方針・依存ライブラリ・`specs/` → 生成ユニットの写像計画（Plan） | 規約（Git管理） |
-| **Layer 2** | Spec-to-Code Lockfile | 入力ハッシュ（Spec + 依存公開契約 + Target Profile + ツール/モデルID）・出力ハッシュ・検証状態を保持し、差分ユニットだけ再生成を指示 | 決定論的 |
+| **Layer 1** | Target Profile | プラットフォームごとの言語イディオム・設計方針・依存ライブラリ・写像計画（Plan）と、**そのターゲットで採用する固定ツール一式**（変更時はターゲットの寿命 → [ADR 0007](decisions/0007-contract-first-and-target-bound-toolchain.md)） | 規約（Git管理） |
+| **Layer 2** | Spec-to-Code Lockfile | 入力ハッシュ（Spec + 依存公開契約 + Target Profile + `executor` 情報）・出力ハッシュ・検証状態を保持し、差分ユニットだけ再生成を指示 | 決定論的 |
 | **Layer 3** | Generated Source Code | プラットフォーム別の完全独立ソースコード。後段コンパイラの入力兼・次回差分ビルドのアンカー（原則手編集禁止） | キャッシュ固定 |
-| **Layer 4** | Deterministic Verification | ネイティブコンパイラ・型検査・リンタ・Conformance Test 実行 | 決定論的 |
+| **Layer 4** | Deterministic Verification | 外部の決定論的検証器によるコンパイル・型検査・リンタ・Conformance Test 実行（自己採点禁止） | 決定論的 |
 
 ## 予定ディレクトリ構成（フル構成案）
 
@@ -98,9 +98,9 @@ flowchart TD
 └── tools/                    # メタ・ビルドライバ (ハッシュ検知・DAG実行・検証の接着剤)
 ```
 
-## 既存ソリューションとの対応（候補）
+## 既存ソリューションとの対応（非規範的・参考候補）
 
-単体で全要件を満たす既存ツールは現時点で確認できていないため、層ごとに既存ツール・思想を組み合わせる方針（具体選定は [rfcs/0001-open-questions.md](rfcs/0001-open-questions.md) で未決）。
+テンプレート自体は特定ツールを拘束しない（[ADR 0007](decisions/0007-contract-first-and-target-bound-toolchain.md)）。以下はターゲット定義時（Layer 1）に選定する際の参考候補であり、時代やLLM性能に応じて差し替え・LLM直接作業も許容する。
 
 | 層・用途 | 候補となる既存ソリューション / 思想 |
 | :--- | :--- |

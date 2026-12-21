@@ -29,10 +29,10 @@ date: 2026-12-22
 - **メモ**: 抽象的すぎるとプラットフォーム間で解釈がブレる。具体的すぎると特定言語に引っ張られ、書くコストも増える。
 - **ステータス**: `open`
 
-### Q4. 既存ツールスタックの具体選定と最小 PoC スコープ
-- **影響範囲**: Layer 0〜4、`tools/`
-- **論点**: GitHub Spec Kit / OpenSpec / Tessl 思想のどれをテンプレートのベースにするか。ビルドオーケストレーションを初期から Bazel / Buck2 / Nix に寄せるか、`just` / `Task` / 軽量スクリプト + `build.lock.json` で最小検証するか。
-- **ステータス**: `open`
+### Q4. ツール拘束ポリシー（入出力契約のみ vs ツール固定）と決定タイミング
+- **影響範囲**: Layer -1〜4、`tools/`、`AGENTS.md`
+- **結論**: テンプレート段階では入出力契約・必須性質・`executor` 記録のみを固定し（Contract-First）、採用ツールは **ターゲット定義時に固定、ツール変更時はターゲットの寿命とする** → [ADR 0007](../decisions/0007-contract-first-and-target-bound-toolchain.md)（詳細経緯: [0004-tool-agnostic-phase-contracts.md](0004-tool-agnostic-phase-contracts.md)）
+- **ステータス**: `resolved`
 
 ## Reverse Spec / Lifting（Layer -1）に関する論点
 
@@ -92,3 +92,15 @@ date: 2026-12-22
 - **影響範囲**: リポジトリ構成、GitHub運用
 - **結論**: リポジトリ名を `llm-build-template`（`git@github.com:buchio/llm-build-template.git`）とし、Fork ではなく GitHub Template Repository として運用する → [ADR 0006](../decisions/0006-template-repository.md)
 - **ステータス**: `resolved`
+
+### Q14. ターゲット寿命をトリガーする「ツール変更」の細部境界と世代移行・公開repo対応
+- **影響範囲**: Layer -1、Layer 1、Layer 2、Layer 3、公開リポジトリ構成
+- **論点**: [ADR 0007](../decisions/0007-contract-first-and-target-bound-toolchain.md) で「Minor（同一ツール更新）/ Major（互換な別ツール）/ 別ターゲット（非互換な別ツール）」の3段階を確定した。実運用に向けて以下の細部を決める必要がある。
+  1. **細部の判定基準**:
+     - 同一ツールでも破壊的メジャー変更や LLM の別モデル世代変更を Minor に留めるか、Major / 別ターゲットに寄せるか。
+     - パッチ版（`patch`）を別途設けるか、上記3段に留めるか。
+     - 「互換性がある」の具体的判定基準（`plan.yaml` / `build.lock.json` / `generated/` の系譜継承の定義）。
+  2. **外部公開リポジトリとの切り分け**: [RFC 0003](0003-multi-repo-workspace-layout.md)（Q12）で `targets/<platform>/` を外部公開する場合、内部のターゲット寿命（世代交代）が来るたびに公開repoを新規作成するのか、公開repoの URL は維持して中身を移行するのか（Minor / Major は同一 repo 継続しやすい）。
+  3. **Layer -1（Lifting）のツール寿命**: ターゲット外の Layer -1 で使う解析ツールはどの単位（例: Lifting 実行世代 / Upstream 同期単位）で固定・更新するか。
+  4. **旧ターゲットの扱い**: 新旧の並行比較（Differential Testing）期間・凍結（archive / read-only）手順・ドキュメント上の命名規約（例: `<platform>-<gen>`）。
+- **ステータス**: `open`
