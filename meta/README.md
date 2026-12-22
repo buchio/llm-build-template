@@ -15,6 +15,7 @@
   - [0005-meta-docs-isolation.md](decisions/0005-meta-docs-isolation.md)
   - [0006-template-repository.md](decisions/0006-template-repository.md)
   - [0007-contract-first-and-target-bound-toolchain.md](decisions/0007-contract-first-and-target-bound-toolchain.md)
+  - [0008-domain-agnostic-template-and-target-verification-profile.md](decisions/0008-domain-agnostic-template-and-target-verification-profile.md)
 - `rfcs/` — 未決の検討課題・比較検討・設計提案
   - [0001-open-questions.md](rfcs/0001-open-questions.md) — 現在の未決論点バックログ
   - [0002-meta-auto-commit-strategy.md](rfcs/0002-meta-auto-commit-strategy.md) — `meta/` の自動コミットと履歴肥大化防止の折衷案

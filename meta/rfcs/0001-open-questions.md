@@ -12,9 +12,9 @@ date: 2026-12-22
 ## Forward Build（Layer 0〜4）に関する論点
 
 ### Q1. 対象システムの性質（UI / OS依存 vs コアロジック）
-- **影響範囲**: Layer 0（Conformance Tests）、Layer 4（検証戦略）
-- **論点**: CLI / シェルのようなコアロジック中心であれば入出力フィクスチャで強力に振る舞い冪等性を担保できるが、OS固有API・シグナル・UI・対話性が高い部分は別の検証ハーネスが必要になる。
-- **ステータス**: `open`
+- **影響範囲**: Layer 0（Conformance Tests）、Layer 1（Target Profile）、Layer 4（検証戦略）
+- **結論**: テンプレートでは対象システム（CLI / GUI / Web / OSネイティブ等）を限定しない。対象システム固有の性質（UI・対話性・OS固有API等）と、それに適合した Layer 4 外部検証ハーネス・検証境界は、各ターゲットの仕様（Layer 1）の一部として定義する → [ADR 0008](../decisions/0008-domain-agnostic-template-and-target-verification-profile.md)
+- **ステータス**: `resolved`
 
 ### Q2. 仕様変更時の再生成戦略（Clean Rebuild vs Patch / Reconcile）
 - **影響範囲**: Layer 2、Layer 3、コンテキスト設計
@@ -45,8 +45,8 @@ date: 2026-12-22
 
 ### Q6. 解析対象の規模・言語・既存テストの充実度
 - **影響範囲**: Layer -1A（解析器選定）、Layer -1B（Oracle化）
-- **論点**: 既存テストが厚ければそのまま Characterization Tests として転用しやすい。テストが薄い場合、ファジングやサンプル実行トレースの自動収集基盤が必要になる。また、解析対象言語に合わせて Tree-sitter / SCIP / CodeQL / Joern 等を選定する。
-- **ステータス**: `open`
+- **結論**: テンプレートでは解析対象の言語・規模・既存テストの充実度を限定せず、各プロジェクトの Lifting 入力条件に応じて `-1A`（構造解析手段）および `-1B`（既存テスト転用／ファジング／トレース採取 等）を選定する。テンプレートは網羅性証跡や Characterization Test Vectors の入出力契約のみを定義する → [ADR 0008](../decisions/0008-domain-agnostic-template-and-target-verification-profile.md)
+- **ステータス**: `resolved`
 
 ### Q7. `observed-spec` の粒度と人間レビュー（Triage）の負荷
 - **影響範囲**: Layer -1C、Layer -1D

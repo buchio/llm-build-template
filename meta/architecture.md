@@ -54,12 +54,12 @@ flowchart TD
 
 | レイヤー | 名前 | 役割 | 決定性 |
 | :--- | :--- | :--- | :--- |
-| **Layer -1A** | Structural Indexing | AST・依存DAG・コールグラフ・外部I/O境界を抽出し、網羅性証跡を付す（手段は不問、規模に応じて決定論的解析を優先） | 決定論的（優先） |
-| **Layer -1B** | Behavioral Harvesting | 既存システムを Oracle として実行し、入出力フィクスチャ（Characterization Test Vectors）を採取 | 動的実行 |
+| **Layer -1A** | Structural Indexing | AST・依存DAG・コールグラフ・外部I/O境界を抽出し、網羅性証跡を付す（対象言語・規模・解析手段はプロジェクト条件に応じて選定 → [ADR 0008](decisions/0008-domain-agnostic-template-and-target-verification-profile.md)） | 決定論的（優先） |
+| **Layer -1B** | Behavioral Harvesting | 既存システムを Oracle として実行し、入出力フィクスチャ（Characterization Test Vectors）を採取（既存テスト転用／ファジング／トレース採取等の手段は対象に応じて選定 → [ADR 0008](decisions/0008-domain-agnostic-template-and-target-verification-profile.md)） | 動的実行 |
 | **Layer -1C** | Reverse Spec Extraction | 依存DAGの葉からボトムアップに `observed-spec` を生成。`CONTRACT` / `QUIRK` / `IMPL_DETAIL` / `UNKNOWN` と `provenance` を付与 | LLM（非決定的） |
 | **Layer -1D** | Triage & Promotion | 人間が `ADOPT` / `DROP` / `DIVERGE` を仕分け、`baseline/` と `divergences/` に昇格 | 人間判断 |
 | **Layer 0** | Canonical Spec | アプリの単一真実源（原則・要件・スキーマ・言語非依存 Conformance Tests）。Fork 時は `baseline/` と `divergences/` を分離 | 正典（Git管理） |
-| **Layer 1** | Target Profile | プラットフォームごとの言語イディオム・設計方針・依存ライブラリ・写像計画（Plan）と、**そのターゲットで採用する固定ツール一式**（変更時はターゲットの寿命 → [ADR 0007](decisions/0007-contract-first-and-target-bound-toolchain.md)） | 規約（Git管理） |
+| **Layer 1** | Target Profile | ターゲット固有の性質（UI・対話性・OS固有API等）、言語イディオム・設計方針・依存ライブラリ・写像計画（Plan）、**適合する Layer 4 検証ハーネスと検証境界**（[ADR 0008](decisions/0008-domain-agnostic-template-and-target-verification-profile.md)）、および**採用する固定ツール一式**（[ADR 0007](decisions/0007-contract-first-and-target-bound-toolchain.md)） | 規約（Git管理） |
 | **Layer 2** | Spec-to-Code Lockfile | 入力ハッシュ（Spec + 依存公開契約 + Target Profile + `executor` 情報）・出力ハッシュ・検証状態を保持し、差分ユニットだけ再生成を指示 | 決定論的 |
 | **Layer 3** | Generated Source Code | プラットフォーム別の完全独立ソースコード。後段コンパイラの入力兼・次回差分ビルドのアンカー（原則手編集禁止） | キャッシュ固定 |
 | **Layer 4** | Deterministic Verification | 外部の決定論的検証器によるコンパイル・型検査・リンタ・Conformance Test 実行（自己採点禁止） | 決定論的 |
