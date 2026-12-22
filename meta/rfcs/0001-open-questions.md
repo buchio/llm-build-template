@@ -17,11 +17,9 @@ date: 2026-12-22
 - **ステータス**: `resolved`
 
 ### Q2. 仕様変更時の再生成戦略（Clean Rebuild vs Patch / Reconcile）
-- **影響範囲**: Layer 2、Layer 3、コンテキスト設計
-- **論点**:
-  - **Clean Rebuild（ユニット単位の再生成）**: ドリフトが減るが、厳格なモジュール境界と Target Plan が必須。
-  - **Patch / Reconcile（既存生成コードを渡して差分更新）**: 局所修正に強いが、段階的なコード劣化や手癖の蓄積リスクがある。
-- **ステータス**: `open`
+- **影響範囲**: Layer 1、Layer 2、Layer 3、Layer 4、コンテキスト設計
+- **結論**: テンプレートでは方式を一律固定せず、Layer 1 でのデフォルト宣言＋変更種別／実行時指定による選択を許容する。その代わり「Layer 4 検証パス」「Lockfile への更新方式（`clean`/`patch`）・`executor` 記録」「いつでも Clean Rebuild しても Layer 4 を通せる状態（Rebuildability Invariant）」の3点を必須契約とする → [ADR 0009](../decisions/0009-flexible-regeneration-with-rebuildability-invariant.md)
+- **ステータス**: `resolved`
 
 ### Q3. 仕様（Layer 0）の抽象度・形式化の許容ライン
 - **影響範囲**: Layer 0、決定論的生成の範囲

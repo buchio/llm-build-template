@@ -60,8 +60,8 @@ flowchart TD
 | **Layer -1D** | Triage & Promotion | 人間が `ADOPT` / `DROP` / `DIVERGE` を仕分け、`baseline/` と `divergences/` に昇格 | 人間判断 |
 | **Layer 0** | Canonical Spec | アプリの単一真実源（原則・要件・スキーマ・言語非依存 Conformance Tests）。Fork 時は `baseline/` と `divergences/` を分離 | 正典（Git管理） |
 | **Layer 1** | Target Profile | ターゲット固有の性質（UI・対話性・OS固有API等）、言語イディオム・設計方針・依存ライブラリ・写像計画（Plan）、**適合する Layer 4 検証ハーネスと検証境界**（[ADR 0008](decisions/0008-domain-agnostic-template-and-target-verification-profile.md)）、および**採用する固定ツール一式**（[ADR 0007](decisions/0007-contract-first-and-target-bound-toolchain.md)） | 規約（Git管理） |
-| **Layer 2** | Spec-to-Code Lockfile | 入力ハッシュ（Spec + 依存公開契約 + Target Profile + `executor` 情報）・出力ハッシュ・検証状態を保持し、差分ユニットだけ再生成を指示 | 決定論的 |
-| **Layer 3** | Generated Source Code | プラットフォーム別の完全独立ソースコード。後段コンパイラの入力兼・次回差分ビルドのアンカー（原則手編集禁止） | キャッシュ固定 |
+| **Layer 2** | Spec-to-Code Lockfile | 入力ハッシュ（Spec + 依存公開契約 + Target Profile + `executor` 情報）・出力ハッシュ・直近の更新方式（`clean`/`patch`）・検証状態を保持し、差分ユニットだけ再生成を指示（[ADR 0009](decisions/0009-flexible-regeneration-with-rebuildability-invariant.md)） | 決定論的 |
+| **Layer 3** | Generated Source Code | プラットフォーム別の完全独立ソースコード。後段コンパイラの入力兼・次回差分ビルドのアンカー（原則手編集禁止、いつでも Clean Rebuild 可能な状態を維持 → [ADR 0009](decisions/0009-flexible-regeneration-with-rebuildability-invariant.md)） | キャッシュ固定 |
 | **Layer 4** | Deterministic Verification | 外部の決定論的検証器によるコンパイル・型検査・リンタ・Conformance Test 実行（自己採点禁止） | 決定論的 |
 
 ## 予定ディレクトリ構成（フル構成案）
