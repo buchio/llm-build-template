@@ -57,8 +57,8 @@ flowchart TD
 | **Layer -1A** | Structural Indexing | AST・依存DAG・コールグラフ・外部I/O境界を抽出し、網羅性証跡を付す（対象言語・規模・解析手段はプロジェクト条件に応じて選定 → [ADR 0008](decisions/0008-domain-agnostic-template-and-target-verification-profile.md)） | 決定論的（優先） |
 | **Layer -1B** | Behavioral Harvesting | 既存システムを Oracle として実行し、入出力フィクスチャ（Characterization Test Vectors）を採取（既存テスト転用／ファジング／トレース採取等の手段は対象に応じて選定 → [ADR 0008](decisions/0008-domain-agnostic-template-and-target-verification-profile.md)） | 動的実行 |
 | **Layer -1C** | Reverse Spec Extraction | 依存DAGの葉からボトムアップに `observed-spec` を生成。`CONTRACT` / `QUIRK` / `IMPL_DETAIL` / `UNKNOWN` と `provenance` を付与 | LLM（非決定的） |
-| **Layer -1D** | Triage & Promotion | 人間が `ADOPT` / `DROP` / `DIVERGE` を仕分け、`baseline/` と `divergences/` に昇格 | 人間判断 |
-| **Layer 0** | Canonical Spec | アプリの単一真実源（言語・ターゲット非依存で、ハッシュ対象境界が明確かつ Layer 4 で検証可能な契約）。記法・形式化度合いはプロジェクト委任（[ADR 0010](decisions/0010-spec-format-delegation-and-minimal-layer0-contract.md)）。Fork 時は `baseline/` と `divergences/` を分離 | 正典（Git管理） |
+| **Layer -1D** | Triage & Promotion | 人間が `ADOPT` / `DROP` / `DIVERGE` を仕分け、Layer 0 に昇格（Hard Fork 前提・最新追従時は再 Lifting → [ADR 0004](decisions/0004-reverse-spec-lifting-and-triage.md)） | 人間判断 |
+| **Layer 0** | Canonical Spec | アプリの単一真実源（言語・ターゲット非依存で、ハッシュ対象境界が明確かつ Layer 4 で検証可能な契約）。記法・形式化度合いはプロジェクト委任（[ADR 0010](decisions/0010-spec-format-delegation-and-minimal-layer0-contract.md)）。再 Lifting を見込む場合は `baseline/` と `divergences/` 分離も可（任意） | 正典（Git管理） |
 | **Layer 1** | Target Profile | ターゲット固有の性質（UI・対話性・OS固有API等）、言語イディオム・設計方針・依存ライブラリ・写像計画（Plan）、**適合する Layer 4 検証ハーネスと検証境界**（[ADR 0008](decisions/0008-domain-agnostic-template-and-target-verification-profile.md)）、および**採用する固定ツール一式**（[ADR 0007](decisions/0007-contract-first-and-target-bound-toolchain.md)） | 規約（Git管理） |
 | **Layer 2** | Spec-to-Code Lockfile | 入力ハッシュ（Spec + 依存公開契約 + Target Profile + `executor` 情報）・出力ハッシュ・直近の更新方式（`clean`/`patch`）・検証状態を保持し、差分ユニットだけ再生成を指示（[ADR 0009](decisions/0009-flexible-regeneration-with-rebuildability-invariant.md)） | 決定論的 |
 | **Layer 3** | Generated Source Code | プラットフォーム別の完全独立ソースコード。後段コンパイラの入力兼・次回差分ビルドのアンカー（原則手編集禁止、いつでも Clean Rebuild 可能な状態を維持 → [ADR 0009](decisions/0009-flexible-regeneration-with-rebuildability-invariant.md)） | キャッシュ固定 |
@@ -77,17 +77,17 @@ flowchart TD
 │   ├── decisions/
 │   ├── rfcs/
 │   └── notes/
-├── upstream/                 # Layer -1 入力 (Fork元 / 参照専用 / SHA固定)
-├── lifting/                  # Layer -1 作業層
+├── upstream/                 # Layer -1 入力 (Fork元 / 参照専用 / SHA固定 / 任意)
+├── lifting/                  # Layer -1 作業層 (Hard Fork 前提 / 任意)
 │   ├── index/                # -1A: 依存DAG・コールグラフ・I/O境界
 │   ├── traces/               # -1B: 採取した入出力フィクスチャ
-│   ├── observed/             # -1C: observed-spec + provenance.json
+│   ├── observed/             # -1C: observed-spec + provenance (初回Triage用一時証跡)
 │   ├── triage.yaml           # -1D: ADOPT / DROP / DIVERGE 判定台帳
-│   └── sync.lock.json        # 同期済み Upstream SHA
+│   └── origin.json           # 初回 Lifting 元の Upstream SHA 等
 ├── specs/                    # Layer 0: Canonical Spec (ビルド入力 / 内部構成は参考例)
 │   ├── constitution.md
-│   ├── baseline/             # Upstream 由来 (ADOPT)
-│   ├── divergences/          # Fork 独自の改変・拡張 (Delta)
+│   ├── baseline/             # Upstream 由来 (任意: 再Liftingを見込む場合の分離例)
+│   ├── divergences/          # Fork 独自の改変・拡張 (任意)
 │   ├── schemas/              # 機械検証可能な契約 (任意・形式不問)
 │   ├── conformance/          # 言語非依存の共通テストベクター (任意・形式不問)
 │   └── changes/              # 変更提案 (OpenSpec流 Delta)

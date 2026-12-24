@@ -34,11 +34,9 @@ date: 2026-12-22
 ## Reverse Spec / Lifting（Layer -1）に関する論点
 
 ### Q5. Fork の運用形態（Hard Fork vs Tracking Fork）
-- **影響範囲**: Layer -1 全体、`provenance.json`、`sync.lock.json`、`specs/baseline/` と `divergences/` の運用
-- **論点**:
-  - **Hard Fork**: 1回解析して切り離す。`provenance` や追従機構を大幅に簡素化できる。
-  - **Tracking Fork**: Upstream の更新を継続的に取り込む。Spec レイヤでの 3-way merge（`git diff` → 影響シンボル特定 → `provenance` 逆引き → Delta 提案）が必要。
-- **ステータス**: `open`
+- **影響範囲**: Layer -1 全体、`provenance.json`、`origin` メタデータ、`specs/` 構成
+- **結論**: **Hard Fork を唯一の基本モデル** とし、Tracking Fork 用の継続同期・Spec 3-way merge 機構はテンプレートに含めない。最新 Upstream に追従したい場合は最新 SHA から再 Lifting（必要なら独自変更を再適用）で対応する。`provenance` は初回 Triage 用の一時証跡に留め、初回 Lifting 元の Upstream SHA（origin）のみ記録する → [ADR 0004](../decisions/0004-reverse-spec-lifting-and-triage.md)
+- **ステータス**: `resolved`
 
 ### Q6. 解析対象の規模・言語・既存テストの充実度
 - **影響範囲**: Layer -1A（解析器選定）、Layer -1B（Oracle化）
