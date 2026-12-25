@@ -20,3 +20,17 @@
 - Q8（`build.lock.json` / `plan` の最小スキーマ・ハッシュ対象）
 - Q9（生成コード手編集の検知と扱い）
 - Q11・Q12・Q14 の実運用上の肌感
+
+## 実地検証の結果と発見（2026-12-24 実施）
+`/home/antigravity/llm-build-proto` で 5 シナリオすべてを稼働確認済み（コミット `eee1d84` → `97032a5`）。
+
+- **確認できたこと**:
+  1. 初回ビルド: Go（`go vet`/`go test`/`go build`）と Python（`compileall`/`unittest`）の完全独立2実装が共通 Conformance Test 17/17 を通過し、`build.lock.json` 確定後の `plan` で全 6 ユニット `[HIT]`。
+  2. 局所 Spec 変更（`specs/units/eval.md` へ `overflow error` 追加＋`cases.json` 1件追加）: 両ターゲットとも `lexer` / `parser` は `[HIT]` のまま **`eval` のみ `[MISS] (specs changed)`** を検知。パッチ前 `verify` は 17/18 で期待通り失敗。
+  3. 混在更新（ADR 0009 実証）: Go の `eval` は `clean`（ゼロ再生成）、Python の `eval` は `patch`（局所更新）で対応し、両ターゲット 18/18 PASS・Lock に `last=clean` / `last=patch` と `executor` を記録。
+  4. 手編集検知（Q9 実証）: `targets/python/generated/calc_pkg/lexer.py` にコメントを1行追加したところ、`plan` が即座に `[DIRTY] lexer -> manual edit detected (output hash mismatch)` を検知。
+- **動かして見えた新たな気づき（Q8 設計へのフィードバック）**:
+  1. **Conformance Test 単独変更時の状態（`REVERIFY`）**: `cases.json` のみ更新した場合、ユニットの `specs` に入っていないと `plan` 上は `[HIT]` に見えてしまう。ターゲット単位で `conformance_hash` を Lockfile に持ち、変更時は「再生成ではなく Layer 4 再検証が必要（`REVERIFY`）」と出すのが自然。
+  2. **ユニット外の土台ファイル（`scaffold`）**: `go.mod` や `calc_pkg/__init__.py` のように特定ユニットに属さない共通土台ファイルも、ハッシュ管理対象に含めるか明示境界が必要。
+  3. **JSON + 標準ライブラリのみの軽快さ**: `plan.json` + Python 標準ライブラリ単一スクリプト（約250行）だけで外部依存ゼロ・完全決定論的ハッシュ計算が成立した。
+
