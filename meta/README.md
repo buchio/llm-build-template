@@ -27,6 +27,7 @@
   - [2026-12-22-initial-build-system-exploration.md](notes/2026-12-22-initial-build-system-exploration.md)
   - [2026-12-22-tool-agnostic-template-design.md](notes/2026-12-22-tool-agnostic-template-design.md)
   - [2026-12-24-prototype-validation-plan.md](notes/2026-12-24-prototype-validation-plan.md)
+  - [2026-12-27-guide-and-maintenance-rule.md](notes/2026-12-27-guide-and-maintenance-rule.md)
 
 ## ドキュメント運用ルール
 

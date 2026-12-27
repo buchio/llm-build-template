@@ -10,7 +10,8 @@
 
 ## 主なドキュメント
 
-- [AGENTS.md](AGENTS.md) — エージェント向けの読み込み境界・`meta/` 書き出し必須ルール
+- **[GUIDE.md](GUIDE.md)** — コンセプト・技術面のくわしい解説・プロトタイプ実例・簡単な利用方法を平易にまとめた総合ガイド（定期更新対象）
+- [AGENTS.md](AGENTS.md) — エージェント向けの読み込み境界・`meta/` 書き出し必須ルール・`GUIDE.md` 定期更新ルール
 - [meta/README.md](meta/README.md) — メタ設計・ADR・RFC・Side Questions・調査メモの索引
 - [meta/architecture.md](meta/architecture.md) — Layer -1（Reverse Spec / Lifting）〜 Layer 4 の全体メタ構造
 - [meta/rfcs/0001-open-questions.md](meta/rfcs/0001-open-questions.md) — 現在の未決検討課題バックログ

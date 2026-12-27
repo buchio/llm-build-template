@@ -39,9 +39,24 @@
    - `meta/` 配下を更新・作成したファイルがあれば、最終応答で必ずリンクを提示する。
    - 逆に「まだ合意されていないアイデアを勝手に `accepted` にしない」。
 
-## 3. 作業開始時のチェック
+## 3. `GUIDE.md` の定期更新・同期ルール
+
+[GUIDE.md](GUIDE.md) は、このリポジトリのコンセプト・技術解説・プロトタイプ実例・利用方法を平易にまとめた総合ガイドであり、**定期的に更新する対象** とする。
+
+1. **変更時の確認**: 以下を更新した際は、応答完了前に `GUIDE.md` の更新要否を確認し、内容にズレがあれば更新する。
+   - `meta/decisions/`（ADR の追加・ステータス変更）
+   - `meta/architecture.md`（全体構造・レイヤー責務の変更）
+   - `meta/rfcs/0001-open-questions.md` および個別 RFC（未決論点の解消・追加）
+   - `meta/notes/`（プロトタイプ検証結果などの重要メモ）
+   - `README.md` / `AGENTS.md`（利用方針・運用ルールの変更）
+   - 関連プロトタイプ（`buchio/llm-build-proto`）の大きな変更
+2. **定期チェック**: 毎週月曜 09:00（JST）に Antigravity の定期タスクとして `GUIDE.md` と最新状態（基準コミット以降の差分）を突き合わせ、意味のある変更があれば更新する。
+3. **更新時の厳守事項**: 冒頭の「最終更新」「参照基準コミット」を最新化し、確定済み（`accepted`）と検討中（`open` / `proposed`）を混同しないこと。相対リンク切れも確認する。
+
+## 4. 作業開始時のチェック
 
 メタ設計・アーキテクチャ相談・タスク分解の開始時は、まず以下を確認する。
 - [meta/README.md](meta/README.md)
 - [meta/architecture.md](meta/architecture.md)
 - [meta/rfcs/0001-open-questions.md](meta/rfcs/0001-open-questions.md)
+- [GUIDE.md](GUIDE.md)（全体像や平易な説明・利用手順に触れるタスク時）
