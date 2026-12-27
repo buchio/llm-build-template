@@ -11,8 +11,8 @@
 ### 1.1 ブラックボックス Oracle 型 Lifting（ソース無しバイナリ対応）
 - 想定（ADR 0004）は `upstream/` にソースコードがある Fork だったが、**ソースが存在しない商用バイナリ**でも Layer -1 の 4 フェーズ構造がそのまま機能した。
   - **-1A Structural Indexing**: ソース AST の代わりに、メニュー構成・パレット構成・ファイル構成・証跡目録（`lifting/traces/index.md`）を索引化。
-  - **-1B Behavioral Harvesting**: エミュレータ（SheepShaver）＋ UI 自動操作（`XSendEvent`）＋ スクリーンショット採取（`XGetImage`）で動的 Oracle 化。
-  - **-1C Reverse Spec Extraction**: `lifting/observed/tess-1.75.md` に `CONTRACT` / `QUIRK` / `IMPL_DETAIL` / `UNKNOWN` タグ＋`provenance`（証跡ID）付きで記録。
+  - **-1B Behavioral Harvesting**: エミュレータ（SheepShaver）＋ UI 自動操作（Wayland + XWayland では `XTest` ではなく `libX11` `XSendEvent` のウィンドウ直接送信）＋ スクリーンショット採取（`XGetImage`、`XImage.data` は `c_void_p` で受ける・座標はピクセル色走査で安定化）で動的 Oracle 化。
+  - **-1C Reverse Spec Extraction**: `lifting/observed/tess-1.75.md` に `CONTRACT` / `QUIRK` / `IMPL_DETAIL` / `UNKNOWN` タグ＋`provenance`（証跡ID）付きで記録。あわせて人間が参照しやすいよう観測事実のみの `lifting/reference-manual.md` を補助ドキュメントとして分離整備した。
   - **-1D Triage**: `lifting/triage.yaml` で `ADOPT` / `DROP` / `DIVERGE` に仕分けし、`specs/baseline/` と `specs/divergences/` へ昇格。
 - **著作権・再配布境界の明文化**: 実機バイナリ・ディスクイメージ・抽出リソース・生スクリーンショット・実出力サンプルは Git 管理対象外（`.gitignore`）とし、リポジトリには **テキスト要約と証跡IDの対応のみ** を残す運用が安全かつ再現性を両立できた。
 
