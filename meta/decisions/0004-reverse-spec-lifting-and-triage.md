@@ -32,4 +32,8 @@ affects: ["Layer -1", "Layer 0"]
   - [ADR 0007](0007-contract-first-and-target-bound-toolchain.md)（世代交代）および [ADR 0009](0009-flexible-regeneration-with-rebuildability-invariant.md)（Clean Rebuild 可能性）の「複雑な差分維持よりクリーンに作り直す」思想と一貫する。
 - **トレードオフ**:
   - 大規模 Upstream に対して高頻度（例: 毎週）で継続追従したい場合は、毎回再 Lifting・再 Triage するコストが高くなる。高頻度 Tracking が実案件で必要になった段階で、別途プロジェクト固有拡張または新規 ADR として検討する。
-- **関連・未決事項**: `observed-spec` の粒度と人間レビュー負荷は [../rfcs/0001-open-questions.md](../rfcs/0001-open-questions.md) の Q7、成果物フォーマット詳細は Q8 で継続検討する。
+- **実戦からの補足（2026-12-27 TessClone — [field report](../notes/2026-12-27-tessclone-field-report.md)）**:
+  - **ブラックボックス Oracle 型**: ソースコードが存在しないバイナリ（商用/レガシーアプリ）でも、エミュレータ実行・UI 自動操作・証跡ID（`provenance`）で同じ -1A〜-1D 構造が機能した。
+  - **著作権・再配布境界**: バイナリ・ディスクイメージ・抽出リソース・生スクリーンショット・実出力サンプルは Git 管理対象外とし、`lifting/` にはテキスト要約と証跡IDのみを置く（EULA・クリーンルーム境界・商標・外部LLM送信等の追加懸念は [RFC 0001 Q15](../rfcs/0001-open-questions.md) で継続検討）。
+  - **採取バックログ（`lifting/backlog.md`）**: `UNKNOWN` 項目を優先度・手順・完了条件付きで切り出し、スコープ外（`DROP` 予定）を冒頭に明示すると探索の発散を抑えられる。
+- **関連・未決事項**: `observed-spec` の粒度と人間レビュー負荷は [../rfcs/0001-open-questions.md](../rfcs/0001-open-questions.md) の Q7、成果物フォーマット詳細は Q8、権利関係・クリーンルーム境界は Q15 で継続検討する。

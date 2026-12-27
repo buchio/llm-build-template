@@ -1,7 +1,7 @@
 # メタ・アーキテクチャ全体像
 
-> **ステータス**: 設計検証フェーズ（中核ADR 0001〜0010 はすべて `accepted`、詳細・運用論点 7件が `open`）  
-> **最終更新**: 2026-12-24
+> **ステータス**: 設計検証フェーズ（中核ADR 0001〜0010 はすべて `accepted`、詳細・運用論点 8件が `open`）  
+> **最終更新**: 2026-12-27
 
 定義ドキュメントをソースコード相当（Spec-as-Source）としつつ、LLMの非決定性による冪等性の欠如とコンテキスト枯渇を抑えるため、**各プラットフォームのソースコードを「検証済み・ロック済みのキャッシュ（中間生成物）」として扱う** ビルドテンプレートの全体構成。
 
@@ -233,7 +233,7 @@ flowchart TD
 
 ---
 
-## 8. 検証ポイント: 残っている未決論点マップ（7件 `open`）
+## 8. 検証ポイント: 残っている未決論点マップ（8件 `open`）
 
 アーキテクチャのどの接続点がまだ未確定かの一覧（詳細: [RFC 0001](rfcs/0001-open-questions.md)）。
 
@@ -246,6 +246,7 @@ flowchart TD
 | **Q11** | 図1（全体 repo 構成） | `git submodule` なしのマルチrepo配置（兄弟 vs 親ネスト）と `AGENTS.md` 共有方針（[RFC 0003](rfcs/0003-multi-repo-workspace-layout.md)） |
 | **Q12** | 図1（`targets/` 公開境界） | `targets/<platform>/` のみ外部公開する場合の管理ファイル外出し・`AGENTS.md` 分離・単独完結性（[RFC 0003](rfcs/0003-multi-repo-workspace-layout.md)） |
 | **Q14** | 図4（ターゲット寿命） | Minor / Major / 別ターゲットの細部境界（破壊的更新・モデル世代・`patch` 段有無）、公開repo URL 継続性、Layer -1 ツール寿命、旧ターゲット凍結規約 |
+| **Q15** | 図1・図5（Layer -1 / 0 / 3・公開境界） | 権利関係・表現分離・EULA/解析境界・クリーンルーム運用・外部LLM入力・商標/ルック＆フィール |
 
 ---
 
@@ -264,9 +265,11 @@ flowchart TD
 │   ├── rfcs/
 │   └── notes/
 ├── upstream/                 # Layer -1 入力 (Fork元 / 参照専用 / SHA固定 / 任意)
-├── lifting/                  # Layer -1 作業層 (Hard Fork 前提 / 任意)
+├── lifting/                  # Layer -1 作業層 (Hard Fork 前提 / ブラックボックス Oracle 共通 / 任意)
+│   ├── README.md             # Oracle 環境・著作権境界（バイナリ/生証跡は Git 管理外）
+│   ├── backlog.md            # 未採取項目の優先度・手順・完了条件とスコープ外明示（任意）
 │   ├── index/                # -1A: 依存DAG・コールグラフ・I/O境界
-│   ├── traces/               # -1B: 採取した入出力フィクスチャ
+│   ├── traces/               # -1B: 採取した入出力フィクスチャ（生証跡が非公開の場合は index.md のみ）
 │   ├── observed/             # -1C: observed-spec + provenance (初回Triage用一時証跡)
 │   ├── triage.yaml           # -1D: ADOPT / DROP / DIVERGE 判定台帳
 │   └── origin.json           # 初回 Lifting 元の Upstream SHA 等

@@ -14,6 +14,7 @@ date: 2026-12-22
 ### Q1. 対象システムの性質（UI / OS依存 vs コアロジック）
 - **影響範囲**: Layer 0（Conformance Tests）、Layer 1（Target Profile）、Layer 4（検証戦略）
 - **結論**: テンプレートでは対象システム（CLI / GUI / Web / OSネイティブ等）を限定しない。対象システム固有の性質（UI・対話性・OS固有API等）と、それに適合した Layer 4 外部検証ハーネス・検証境界は、各ターゲットの仕様（Layer 1）の一部として定義する → [ADR 0008](../decisions/0008-domain-agnostic-template-and-target-verification-profile.md)
+- **実証メモ（2026-12-27 TessClone）**: コアロジック（対称群・Heesch 数学・マスター辺規則）は言語非依存 JSON 不変条件テスト（`run-conformance.mjs`）で決定論的に検証し、UI/描画は Headless ブラウザ撮影＋目視比較に分ける **2層検証** が機能した → [field report](../notes/2026-12-27-tessclone-field-report.md)。
 - **ステータス**: `resolved`
 
 ### Q2. 仕様変更時の再生成戦略（Clean Rebuild vs Patch / Reconcile）
@@ -41,6 +42,7 @@ date: 2026-12-22
 ### Q6. 解析対象の規模・言語・既存テストの充実度
 - **影響範囲**: Layer -1A（解析器選定）、Layer -1B（Oracle化）
 - **結論**: テンプレートでは解析対象の言語・規模・既存テストの充実度を限定せず、各プロジェクトの Lifting 入力条件に応じて `-1A`（構造解析手段）および `-1B`（既存テスト転用／ファジング／トレース採取 等）を選定する。テンプレートは網羅性証跡や Characterization Test Vectors の入出力契約のみを定義する → [ADR 0008](../decisions/0008-domain-agnostic-template-and-target-verification-profile.md)
+- **実証メモ（2026-12-27 TessClone）**: ソースコード無し商用バイナリでも、エミュレータ UI 自動操作 + スクリーンショット採取の **ブラックボックス Oracle 型** が機能した。`lifting/backlog.md` で採取項目（P1〜P4・手順・完了条件）と **対象外（DROP）** を明示すると別セッション委譲が安定する → [field report](../notes/2026-12-27-tessclone-field-report.md)。
 - **ステータス**: `resolved`
 
 ### Q7. `observed-spec` の粒度と人間レビュー（Triage）の負荷
@@ -53,6 +55,7 @@ date: 2026-12-22
 ### Q8. `build.lock.json` / `plan.yaml` / `provenance.json` / `triage.yaml` の具体フォーマット
 - **影響範囲**: Layer -1、Layer 1、Layer 2、`tools/`
 - **論点**: ハッシュ対象に含める要素（特に LLM モデルバージョン変更・プロンプトテンプレート変更時に全再生成を走らせるか、任意トリガーにするか）。
+- **実証メモ（2026-12-27 TessClone）**: ゼロ依存で実際に回った最小スキーマ（`plan.yaml` の `units.{inputs,outputs,depends_on,conformance}`、`build.lock.json` の `{inputHash,outputHash,inputs,outputs}`、`triage.yaml` の `{id,decision,target_spec,note}`）を [field report](../notes/2026-12-27-tessclone-field-report.md) に記録。課題として、`build.lock.json` への `executor` 記録の欠落・手書き簡易 YAML パーサの制約が顕在化した。
 - **ステータス**: `open`
 
 ### Q9. 生成コードの手動ホットフィックス／外部PRをどう扱うか
@@ -98,4 +101,23 @@ date: 2026-12-22
   2. **外部公開リポジトリとの切り分け**: [RFC 0003](0003-multi-repo-workspace-layout.md)（Q12）で `targets/<platform>/` を外部公開する場合、内部のターゲット寿命（世代交代）が来るたびに公開repoを新規作成するのか、公開repoの URL は維持して中身を移行するのか（Minor / Major は同一 repo 継続しやすい）。
   3. **Layer -1（Lifting）のツール寿命**: ターゲット外の Layer -1 で使う解析ツールはどの単位（例: Lifting 実行世代 / Upstream 同期単位）で固定・更新するか。
   4. **旧ターゲットの扱い**: 新旧の並行比較（Differential Testing）期間・凍結（archive / read-only）手順・ドキュメント上の命名規約（例: `<platform>-<gen>`）。
+- **ステータス**: `open`
+
+## 権利関係・コンプライアンスに関する論点
+
+### Q15. Lifting / 再実装における権利関係・クリーンルーム境界・LLM 入力ポリシー
+- **影響範囲**: Layer -1、Layer 0（`specs/`）、Layer 3（`generated/`）、公開リポジトリ運用、`AGENTS.md`
+- **背景**: 商用・プロプライエタリな既存システムを対象にブラックボックス Oracle 型 Lifting を行う際、バイナリ等を Git 管理外にするだけでは解消しない法的・権利上のリスクがある（以下は法的助言ではなく設計論点の整理）。
+- **論点**:
+  1. **著作権・表現分離**: バイナリ・抽出アセット・生スクリーンショット・実出力サンプルの除外に加え、**`observed-spec` / `specs/` における機能（Idea）と文言・図案・チュートリアル素材（Expression）の分離基準**。
+  2. **EULA / 解析手法の境界**: 「UI 操作・入出力観測のみ」に留めるか、「静的解析・リソース/バイナリ解析」まで許可するか（対象ソフトの EULA と適用法の確認が必要）。
+  3. **クリーンルーム運用の要否**: 解析担当エージェント（Layer -1）と実装担当エージェント（Layer 1〜3）のコンテキストを完全に分離する運用をテンプレート標準にすべきか。
+  4. **クラウド LLM への入力境界**: 抽出リソース・スクリーンショット・ドキュメント断片を外部 LLM API に投入する際の契約・保持・学習利用リスク。
+  5. **商標・ブランド・ルック＆フィール**: 公開時のリポジトリ名・アプリ名・ロゴ・OS外観模倣・デモデータの扱い（誤認混同の回避）。
+- **選択肢**:
+  - 案A: 最小ルール（`AGENTS.md` に「バイナリ/アセット非コミット」「公開前に固有名称・素材を点検」のみ記載）
+  - 案B: クリーンルーム標準化（Layer -1 と Layer 1〜3 の担当/コンテキスト分離を必須契約にし、許可される解析手法をプロジェクト冒頭で宣言するチェックリストを設ける）
+  - 案C: プロジェクト種別（OSS Fork / 自社旧システム / 商用ブラックボックス再実装）ごとに権利ポリシーテンプレートを分ける
+- **判断に必要な情報**: テンプレートで想定する主な利用ケース（私的検証・OSS公開・商用利用）と、対象ソフトウェアのライセンス／EULA 条件。
+- **参照**: [2026-12-27-tessclone-field-report.md](../notes/2026-12-27-tessclone-field-report.md) 第3節
 - **ステータス**: `open`
