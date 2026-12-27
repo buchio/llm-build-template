@@ -137,3 +137,4 @@ entries:
 - [../decisions/0007-contract-first-and-target-bound-toolchain.md](../decisions/0007-contract-first-and-target-bound-toolchain.md)
 - [../rfcs/0001-open-questions.md](../rfcs/0001-open-questions.md)（Q1, Q6, Q8, Q14, Q15）
 - [../side-questions.md](../side-questions.md)（SQ-001〜SQ-005）
+- 続報: [2026-12-28-tessclone-field-report-followup.md](2026-12-28-tessclone-field-report-followup.md)（バイナリ差分プローブ・Divergence 撤回・Lockfile 運用）
