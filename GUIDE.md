@@ -2,9 +2,9 @@
 
 > **このドキュメントについて**
 > - **対象読者**: このリポジトリの考え方をはじめて知る人、これからテンプレートを使って新しいアプリや移行プロジェクトを始めたい人、久々に見返す自分自身
-> - **現在のステータス**: 設計検証フェーズ（中核 ADR 0001〜0010 はすべて `accepted`、詳細・運用論点 7 件が `open`、最小プロトタイプで一部実証済み）
-> - **最終更新**: 2026-12-27
-> - **参照基準コミット**: `llm-build-template@e7d54ca` / `llm-build-proto@97032a5`
+> - **現在のステータス**: 設計検証フェーズ（中核 ADR 0001〜0010 はすべて `accepted`、詳細・運用論点 8 件が `open`、最小プロトタイプおよび実務プロジェクトで実証進行中）
+> - **最終更新**: 2026-12-28
+> - **参照基準コミット**: `llm-build-template@ede8e83` / `llm-build-proto@97032a5`
 > - **定期更新**: このドキュメントはリポジトリの設計進化に合わせて **定期的に更新するドキュメント** です（更新ルールと定期実行の記録は「[7. このドキュメントの更新・メンテナンス方針](#7-このドキュメントの更新メンテナンス方針)」を参照）。
 
 ---
@@ -23,7 +23,9 @@
    - [3.7 なぜ `meta/` をビルド対象から完全に分けるのか](#37-なぜ-meta-をビルド対象から完全に分けるのか)
    - [3.8 よく組み合わせる既存ツールの例（参考候補）](#38-よく組み合わせる既存ツールの例参考候補)
    - [3.9 用語ミニ辞典](#39-用語ミニ辞典)
-4. [実例で見る動作イメージ（プロトタイプ `llm-build-proto`）](#4-実例で見る動作イメージプロトタイプ-llm-build-proto)
+4. [実例で見る動作イメージ（プロトタイプと実戦事例）](#4-実例で見る動作イメージプロトタイプと実戦事例)
+   - [4.1 最小プロトタイプ（llm-build-proto：CLI四則演算）](#41-最小プロトタイプllm-build-protocli四則演算)
+   - [4.2 実務プロジェクトでの実戦例（TessClone：幾何学アプリ）](#42-実務プロジェクトでの実戦例tessclone幾何学アプリ)
 5. [簡単な利用方法（はじめ方と普段の流れ）](#5-簡単な利用方法はじめ方と普段の流れ)
    - [5.1 新規プロジェクトを始める手順](#51-新規プロジェクトを始める手順)
    - [5.2 普段の開発サイクル（変更が入ったとき）](#52-普段の開発サイクル変更が入ったとき)
@@ -101,9 +103,9 @@ AI（LLM）を使ってアプリを作ると、従来の開発にはなかった
 | [ADR 0009](meta/decisions/0009-flexible-regeneration-with-rebuildability-invariant.md) | 更新方式の柔軟化と作り直し可能性 | 変更時の更新は `patch`（差分修正）と `clean`（ゼロ再生成）を選べる。ただし外部検証・ログ記録・**いつでも `clean` で作り直せる状態** の維持は必須とする |
 | [ADR 0010](meta/decisions/0010-spec-format-delegation-and-minimal-layer0-contract.md) | 仕様記法の委任と最小契約3点 | 仕様を Markdown で書くか JSON Schema / Protobuf 等を使うかはプロジェクト次第。テンプレートは「ハッシュ境界」「検証可能性」「言語非依存」の3点だけ求める |
 
-### まだ検討中の論点（RFC 0001：7件 `open`）
+### まだ検討中の論点（RFC 0001：8件 `open`）
 
-以下は **まだ確定していません**。机上で決めきらず、プロトタイプ検証などの実体験を踏まえて順に決める方針です。
+以下は **まだ確定していません**。机上で決めきらず、プロトタイプ検証や実務プロジェクトでの実体験を踏まえて順に決める方針です。
 
 | ID | テーマ | これから決めること |
 | :--- | :--- | :--- |
@@ -114,6 +116,13 @@ AI（LLM）を使ってアプリを作ると、従来の開発にはなかった
 | **Q11** | マルチリポジトリ配置と `AGENTS.md` 共有 | `git submodule` を使わず複数リポジトリに分ける場合、フォルダ配置（兄弟 vs 親配下ネスト）とルール共有をどうするか（詳細: [RFC 0003](meta/rfcs/0003-multi-repo-workspace-layout.md)） |
 | **Q12** | `targets/` の外部公開境界 | 仕様やメタ設計を非公開のまま `targets/<platform>/` だけ公開するとき、管理ファイルや `AGENTS.md` をどう切り離すか（詳細: [RFC 0003](meta/rfcs/0003-multi-repo-workspace-layout.md)） |
 | **Q14** | ツール変更の境界と世代交代の詳細 | 破壊的更新や LLM モデルの世代交代を Minor / Major / 別ターゲットのどこに分類するか、公開リポジトリの URL 継続性、旧ターゲットの凍結手順など |
+| **Q15** | 権利関係・クリーンルーム境界・LLM 入力ポリシー | 商用バイナリ再実装時の著作権（アイデアと表現の分離）・EULA・クリーンルーム運用の要否・外部 LLM API への入力境界など |
+
+> **実務検証（TessClone）からのフィードバック**
+> 実プロジェクトへの適用（後述の [4.2](#42-実務プロジェクトでの実戦例tessclone幾何学アプリ)）により、以下の論点で具体化が進みました。
+> - **Q1（UI/コア分離）**: コア数学ロジックは言語非依存 Conformance Test、UI/描画はヘッドレスブラウザ撮影＋目視比較に分ける **「2層検証」** が有効に機能した。
+> - **Q6（Lifting入力）**: ソースコードなし商用バイナリでも、エミュレータ操作による **「ブラックボックス Oracle 型」** が成立した。
+> - **Q8（ファイル形式）**: 最小限の `plan.yaml` / `build.lock.json` / `triage.yaml` がゼロ依存で実動。一方で `executor` 記録漏れなどの課題が明確化（SQ-001）。
 
 ---
 
@@ -312,6 +321,12 @@ stateDiagram-v2
 - 元システムの最新版をあとから取り込みたくなったときは、複雑な 3-way マージはせず、**最新の元システムからもう一度 Layer -1 をやり直して独自変更を再適用** します。
 - 根拠情報（`provenance`）は初回の人間レビュー用の一時証跡にとどめ、いつから分岐したか分かるよう元のコミット SHA（`origin.json`）だけを記録します。
 
+> **実務からの重要な補足：ソースコードがない商用バイナリの Lifting（ブラックボックス Oracle 型）**
+> OSS のソースコードがある場合だけでなく、**「ソースコードがないレガシーな商用アプリやバイナリ」を現代プラットフォームへ移植・再実装する際** にも、同じ Layer -1 の構造が極めて強力に機能することが実証されました（TessClone プロジェクトの実戦例）。
+> 1. **ブラックボックス Oracle 型**: ソースが読めなくても、エミュレータ上の UI 自動操作やスクリーンショット採取（-1B）によって入出力の振る舞いを集め、AI に仕様候補（-1C）を起こさせることができます。
+> 2. **著作権・再配布境界**: バイナリ・ディスクイメージ・生アセット・実出力サンプル等は **Git 管理外（`.gitignore`）** とし、リポジトリの `lifting/` には「テキスト要約」と「証跡ID（`provenance`）」のみを残します（権利問題やクリーンルーム境界の詳細は [Q15](meta/rfcs/0001-open-questions.md)）。
+> 3. **採取バックログ（`lifting/backlog.md`）の活用**: 不明点（`UNKNOWN`）を優先度・手順・完了条件付きのタスクとして切り出し、かつ **対象外（`DROP` 予定）を冒頭で明示** することで、AI の探索が無限に発散するのを防ぎます。
+
 ### 3.7 なぜ `meta/` をビルド対象から完全に分けるのか
 
 このテンプレートには `meta/` というフォルダがあり、ビルドシステムの設計判断や迷ったこと・メモをすべてここに入れます（[ADR 0005](meta/decisions/0005-meta-docs-isolation.md)）。
@@ -352,18 +367,22 @@ stateDiagram-v2
 
 ---
 
-## 4. 実例で見る動作イメージ（プロトタイプ `llm-build-proto`）
+## 4. 実例で見る動作イメージ（プロトタイプと実戦事例）
 
-机上の設計だけで膨らませないため、独立した試作リポジトリ [`buchio/llm-build-proto`](https://github.com/buchio/llm-build-proto) で **最小の Forward Build（Layer 0〜4）** を実際に動かして検証しました（[検証計画・結果メモ](meta/notes/2026-12-24-prototype-validation-plan.md)）。
+机上の設計だけで膨らませないため、本テンプレートの思想は **「最小プロトタイプでの実験」** と **「実務プロジェクトへの実戦投入」** の両面で継続的に検証されています。
 
-### 題材と構成
+### 4.1 最小プロトタイプ（llm-build-proto：CLI四則演算）
+
+独立した試作リポジトリ [`buchio/llm-build-proto`](https://github.com/buchio/llm-build-proto) で、**最小の Forward Build（Layer 0〜4）** を実際に動かして検証しました（[検証計画・結果メモ](meta/notes/2026-12-24-prototype-validation-plan.md)）。
+
+#### 題材と構成
 
 - **アプリ**: 四則演算・括弧・単項マイナスを扱う小さな式評価 CLI `calc`
 - **ユニット依存 DAG**: `lexer`（字句解析） → `parser`（構文解析） → `eval`（評価・CLI）
 - **ターゲット（完全独立・2言語）**: **Go**（`go 1.24`）と **Python**（`python 3.12`）
 - **ビルドライバ**: `tools/build.py`（**Python 標準ライブラリのみ、約 320 行、外部依存ゼロ**）
 
-### Layer 0 と Layer 1 の実物イメージ
+#### Layer 0 と Layer 1 の実物イメージ
 
 - **共通の仕様**（`specs/`）
   - `specs/constitution.md`: CLI の共通契約（引数1つ、正常時は終了コード0・stdoutに結果、エラー時は終了コード1・stderrに理由・stdoutは空）
@@ -374,7 +393,7 @@ stateDiagram-v2
   - `plan.json`: 各ユニットが「どの仕様を読み、どのユニットに依存し、どのファイルを出力するか」と、Layer 4 で走らせるコマンド一覧
   - `build.lock.json`: 検証合格後に自動更新されるハッシュ台帳（`input_hash`, `output_hash`, `regen_mode`, `executor`, `verified_at`）
 
-### ビルドライバ（`tools/build.py`）の 3 つのコマンド
+#### ビルドライバ（`tools/build.py`）の 3 つのコマンド
 
 ```bash
 # 1. 変更チェック（決定論的ハッシュ計算 → HIT / MISS / DIRTY を表示）
@@ -387,7 +406,7 @@ python3 tools/build.py verify --target all
 python3 tools/build.py lock --target go --mode clean --executor antigravity/proto-v1
 ```
 
-### 実際に試して確認できたこと（2026-12-24 実施）
+#### 実際に試して確認できたこと（2026-12-24 実施）
 
 1. **初回ビルド**: Go（`go vet` / `go test` / `go build`）と Python（`compileall` / `unittest`）の完全独立な 2 実装が共通テスト **17/17** を通過。確定後の `plan` では全 6 ユニットが **`[HIT]`**。
 2. **1ユニットだけ仕様を変更**: `specs/units/eval.md` に `overflow error` を追加し、`cases.json` にテストを 1 件追加。
@@ -399,11 +418,42 @@ python3 tools/build.py lock --target go --mode clean --executor antigravity/prot
 4. **生成コードの手編集を即検知（Q9 の実証）**:
    - `targets/python/generated/calc_pkg/lexer.py` にコメントを 1 行足しただけで、`plan` が **`[DIRTY] lexer -> manual edit detected (output hash mismatch)`** と即座に警告。
 
-### 試作して見つかった改善ヒント（Q8 へのフィードバック）
+#### 試作して見つかった改善ヒント（Q8 へのフィードバック）
 
 - **テストだけ変わったときの `REVERIFY` 状態**: `cases.json` だけ更新したとき、ユニットの入力仕様に入っていないと `plan` が `[HIT]` に見えてしまう。「再生成は不要だが Layer 4 再検証が必要」と表す `REVERIFY` 状態の追加が自然。
 - **ユニット外の共通土台ファイル（`scaffold`）**: `go.mod` や `calc_pkg/__init__.py` のように単一ユニットに属さないファイルも、ハッシュ管理対象にする境界設計が必要。
 - **標準ライブラリだけでも十分軽快**: 最初から Bazel のような重いツールを入れなくても、JSON＋数百行の標準ライブラリスクリプトで十分に決定論的な Layer 2 / Layer 4 が成り立つ。
+
+---
+
+### 4.2 実務プロジェクトでの実戦例（TessClone：幾何学アプリ）
+
+より複雑な実務ケースへの適用として、**90年代の商用レガシー幾何学作図・敷き詰め（Tessellation）アプリを現代の Web（Canvas / TypeScript）へ再実装するプロジェクト「TessClone」** に本アーキテクチャを適用しました（[フィールドレポート](meta/notes/2026-12-27-tessclone-field-report.md)・[続報](meta/notes/2026-12-28-tessclone-field-report-followup.md)）。
+
+ソースコードが一切存在しない商用バイナリ（ブラックボックス）を対象に、Layer -1 から Layer 4 までを本格運用したことで、以下の強力な知見が得られました。
+
+#### 実践で確認できた 4 つのポイント
+
+1. **ブラックボックス Oracle 型 Lifting（Layer -1 の実証）**
+   - ソースコードが読めなくても、エミュレータ上の UI 自動操作とスクリーンショット撮影（-1B）によって実挙動を集め、AI に仕様候補（-1C）を起こさせる流れが成立。
+   - 不明点を `lifting/backlog.md` に切り出し、**「対象外（DROP 予定）」を冒頭で明示** することで、AI の過剰な深掘り・探索の発散を効果的に抑えられました。
+2. **コアロジックと UI を分ける「2層検証（Two-Tier Verification）」**
+   - 対称群変換、Heesch 敷き詰め、マスター辺の変形規則、独自バイナリファイル形式といった **コア数学・データロジック** は、言語非依存 JSON の Conformance Test（`run-conformance.mjs`）で 100% 機械的に検証。
+   - 一方、Canvas 描画や UI はヘッドレスブラウザ撮影＋目視比較に切り離すことで、壊れやすい E2E 自動テストの保守沼を避けつつ、極めて高い信頼性を確保しました。
+3. **差分プローブとロールバックの安全性**
+   - 仕様を一気に書き換えるのではなく、「小さな Conformance テストケースを 1 つ追加（差分プローブ）」して挙動を確定させていく手法が非常に安定しました。
+   - 万が一 LLM のコード修正で予期しないデグレ（別ケースの破壊）が起きた場合は、無理に修正を重ねず **直前の検証済みコミットへ git で即座にロールバック** して仕切り直す運用が安全でした。
+4. **初期アンカー移行の現実解**
+   - ゼロからコードを生成するだけでなく、「既存の動くプロトタイプを初期アンカーとして `generated/` に取り込み、仕様書と Conformance Test で徐々に包囲・収束させる」手法が実用的であることが分かりました。
+
+#### 実戦で見えてきた新たな検討課題（Side Questions）
+
+実務で回したからこそ、机上では気づかなかった運用課題も明確になり、[`meta/side-questions.md`](meta/side-questions.md) に記録されました。
+- **SQ-001**: `build.lock.json` への `executor`（実行ツール・モデル名）記録の徹底
+- **SQ-002**: `plan.yaml` の記述から Conformance ランナーを動的に駆動する共通インターフェイス
+- **SQ-003**: `triage.yaml` で採用した項目が仕様やテストに反映されているかの自動追跡検査
+- **SQ-006**: 仕様書の説明文や由来 ID を直しただけで不要な `inputHash` 変化が起きる問題への対処
+- **SQ-007**: ロックファイルのビルド識別子をターゲット UI（ステータスバー等）に自動反映する規約
 
 ---
 
@@ -476,9 +526,11 @@ python3 tools/build.py lock --target go --mode clean --executor antigravity/prot
 - [AGENTS.md](AGENTS.md) — AI エージェント向けの読み込み境界・`meta/` 書き出し必須ルール・`GUIDE.md` 同期ルール
 - [meta/README.md](meta/README.md) — メタ設計（ADR / RFC / Notes / Side Questions）の索引と運用ルール
 - [meta/architecture.md](meta/architecture.md) — 詳細なアーキテクチャ図（Mermaid 5本）とレイヤー責務表
-- [meta/rfcs/0001-open-questions.md](meta/rfcs/0001-open-questions.md) — 現在の未決論点バックログ（Q7〜Q12・Q14）
-- [meta/side-questions.md](meta/side-questions.md) — 本筋から派生した疑問・アイデアの退避場所
+- [meta/rfcs/0001-open-questions.md](meta/rfcs/0001-open-questions.md) — 現在の未決論点バックログ（Q7〜Q12・Q14・Q15）
+- [meta/side-questions.md](meta/side-questions.md) — 本筋から派生した疑問・アイデアの退避場所（SQ-001〜007）
 - [meta/notes/2026-12-24-prototype-validation-plan.md](meta/notes/2026-12-24-prototype-validation-plan.md) — プロトタイプ実地検証の計画と結果
+- [meta/notes/2026-12-27-tessclone-field-report.md](meta/notes/2026-12-27-tessclone-field-report.md) — 実務プロジェクト（TessClone）での実戦フィールドレポート（ブラックボックス Lifting・2層検証）
+- [meta/notes/2026-12-28-tessclone-field-report-followup.md](meta/notes/2026-12-28-tessclone-field-report-followup.md) — TessClone 続報（差分プローブ・乖離ロールバック・Side Questions 追記）
 - 独立プロトタイプ: [`buchio/llm-build-proto`](https://github.com/buchio/llm-build-proto)
 
 ---
@@ -511,3 +563,8 @@ python3 tools/build.py lock --target go --mode clean --executor antigravity/prot
 2. **定期チェックの実行**: Antigravity の定期タスクとして **毎週月曜 09:00（JST）** に、上記「同期対象」の更新有無を点検し、意味のある差分があれば `GUIDE.md` を更新・反映するスケジュールを設定しています（2026-12-27 設定）。
    - ※ 更新頻度の変更・一時停止・削除はいつでも指示できます。
    - ※ 将来的にリポジトリ単体（CI）でも検知したくなった場合は、GitHub Actions での差分検知ワークフロー追加も検討できます。
+
+### 更新履歴
+
+- **2026-12-28**: 定期更新チェック実施。実務プロジェクト「TessClone」の実践フィードバック（ブラックボックス Oracle 型 Lifting、2層検証、差分プローブ）、RFC 0001 Q15（権利関係・クリーンルーム境界）、SQ-001〜007 の追加を反映。
+- **2026-12-27**: `GUIDE.md` 初版作成および定期同期ルールの設定。
