@@ -18,6 +18,7 @@
   - [0008-domain-agnostic-template-and-target-verification-profile.md](decisions/0008-domain-agnostic-template-and-target-verification-profile.md)
   - [0009-flexible-regeneration-with-rebuildability-invariant.md](decisions/0009-flexible-regeneration-with-rebuildability-invariant.md)
   - [0010-spec-format-delegation-and-minimal-layer0-contract.md](decisions/0010-spec-format-delegation-and-minimal-layer0-contract.md)
+  - [0011-user-facing-agent-workflow-and-four-entry-modes.md](decisions/0011-user-facing-agent-workflow-and-four-entry-modes.md)
 - `rfcs/` — 未決の検討課題・比較検討・設計提案
   - [0001-open-questions.md](rfcs/0001-open-questions.md) — 現在の未決論点バックログ
   - [0002-meta-auto-commit-strategy.md](rfcs/0002-meta-auto-commit-strategy.md) — `meta/` の自動コミットと履歴肥大化防止の折衷案
@@ -26,10 +27,12 @@
 - `notes/` — 対話・ブレスト・調査ログの要約
   - [2026-12-22-initial-build-system-exploration.md](notes/2026-12-22-initial-build-system-exploration.md)
   - [2026-12-22-tool-agnostic-template-design.md](notes/2026-12-22-tool-agnostic-template-design.md)
+  - [2026-12-22-concrete-workflow-sketch.md](notes/2026-12-22-concrete-workflow-sketch.md)
   - [2026-12-24-prototype-validation-plan.md](notes/2026-12-24-prototype-validation-plan.md)
   - [2026-12-27-guide-and-maintenance-rule.md](notes/2026-12-27-guide-and-maintenance-rule.md)
   - [2026-12-27-tessclone-field-report.md](notes/2026-12-27-tessclone-field-report.md)
   - [2026-12-28-tessclone-field-report-followup.md](notes/2026-12-28-tessclone-field-report-followup.md)
+  - [2026-12-28-user-facing-agent-workflow.md](notes/2026-12-28-user-facing-agent-workflow.md)
 
 ## ドキュメント運用ルール
 
