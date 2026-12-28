@@ -382,27 +382,42 @@ stateDiagram-v2
 
 ### 4.1 最小プロトタイプ（llm-build-proto：CLI四則演算）
 
-独立した試作リポジトリ [`buchio/llm-build-proto`](https://github.com/buchio/llm-build-proto) で、**最小の Forward Build（Layer 0〜4）** を実際に動かして検証しました（[検証計画・結果メモ](meta/notes/2026-12-24-prototype-validation-plan.md)）。
+独立した試作リポジトリ [`buchio/llm-build-proto`](https://github.com/buchio/llm-build-proto) では、四則演算 CLI `calc`（**Go** と **Python** の完全独立な 2 実装）を題材に仕組みを動かして検証しました（[検証計画・結果メモ](meta/notes/2026-12-24-prototype-validation-plan.md)）。
 
-#### 題材と構成
+> **※ 読み方の補足**: 2026-12-24 時点の実験は裏方スクリプト（Layer 0〜4）自体の動作確認を主目的にしていたため、手順としては手動コマンドも交えています。ここでは [ADR 0011](meta/decisions/0011-user-facing-agent-workflow-and-four-entry-modes.md) のコンセプトに沿って、**「ユーザーから見えるやり取り」→「その裏で実際に起きた検証結果」** の順に整理し直します。
 
-- **アプリ**: 四則演算・括弧・単項マイナスを扱う小さな式評価 CLI `calc`
-- **ユニット依存 DAG**: `lexer`（字句解析） → `parser`（構文解析） → `eval`（評価・CLI）
-- **ターゲット（完全独立・2言語）**: **Go**（`go 1.24`）と **Python**（`python 3.12`）
-- **ビルドライバ**: `tools/build.py`（**Python 標準ライブラリのみ、約 320 行、外部依存ゼロ**）
+#### ユーザーから見た流れと、裏方で実際に起きたこと
 
-#### Layer 0 と Layer 1 の実物イメージ
+1. **場面 1：はじめて作る**
+   - **ユーザー（依頼イメージ）**: 「四則演算・括弧・単項マイナスが使える小さな計算 CLI を、Go と Python の両方で作りたい」
+   - **ユーザーに返ってくる結果**: 「共通のルールと 17 個のテスト例で整理して、Go 版と Python 版を別々に作りました。どちらも 17/17 通っています。」
+   - **裏方で確認された事実（2026-12-24 検証）**:
+     - `specs/`（共通ルール・ユニット仕様・17 件の言語非依存テスト）と、互いに参照しない `targets/go/`・`targets/python/` を構成。
+     - 外部検証（Go: `go vet` / `go test` / `go build`、Python: `compileall` / `unittest` ＋ 共通テスト）が両言語とも **17/17 PASS**。
+     - 確定後のハッシュ判定（`plan`）では全 6 ユニット（両言語 × `lexer` / `parser` / `eval`）が **`[HIT]`**（変更なし）になった。
 
-- **共通の仕様**（`specs/`）
-  - `specs/constitution.md`: CLI の共通契約（引数1つ、正常時は終了コード0・stdoutに結果、エラー時は終了コード1・stderrに理由・stdoutは空）
-  - `specs/units/lexer.md`, `parser.md`, `eval.md`: ユニットごとの振る舞い仕様
-  - `specs/conformance/cases.json`: 言語非依存の共通テストケース（例：`1 + 2 * 3` → `"7"`、`10 / (2 - 2)` → 終了コード1 & stderr に `division by zero`）
-- **ターゲットごとの設計書**（`targets/go/` と `targets/python/`）
-  - `profile.md`: 言語・設計イディオム・固定ツール・デフォルト更新方式（`patch`）
-  - `plan.json`: 各ユニットが「どの仕様を読み、どのユニットに依存し、どのファイルを出力するか」と、Layer 4 で走らせるコマンド一覧
-  - `build.lock.json`: 検証合格後に自動更新されるハッシュ台帳（`input_hash`, `output_hash`, `regen_mode`, `executor`, `verified_at`）
+2. **場面 2：仕様を 1 つ足す**
+   - **ユーザー（依頼イメージ）**: 「計算結果がオーバーフロー（桁あふれ）したときは、エラーを返すようにしてほしい」
+   - **ユーザーに返ってくる結果**: 「仕様とテストを先に更新して反映しました。影響があったのは計算処理の 1 箇所だけで、Go 版は作り直し・Python 版は局所修正でどちらも 18/18 通っています。」
+   - **裏方で確認された事実（2026-12-24 検証・ADR 0009 の実証）**:
+     - コードより先に `specs/units/eval.md` と `cases.json`（オーバーフローのテストを 1 件追加）を更新。
+     - `plan` の結果は、両言語とも無関係な `lexer` / `parser` は **`[HIT]`** のまま、**`eval` だけが `[MISS] (specs changed)`** と判定。
+     - 修正前に検証（`verify`）を回すと、期待どおり **17/18 で失敗**。
+     - Go の `eval` は **`clean`（ゼロ再生成）**、Python の `eval` は **`patch`（局所更新）** で更新し、両言語とも **18/18 PASS**。更新方式と実行者（`executor`）が `build.lock.json` に記録された。
 
-#### ビルドライバ（`tools/build.py`）の 3 つのコマンド
+3. **場面 3：生成コードをうっかり手で触ってしまった**
+   - **ユーザー / 事故**: デバッグついでに Python 版の `lexer.py` に直接コメントを 1 行足してしまった
+   - **ユーザーに返ってくる結果**: 「生成済みのファイルが直接変更されているのを見つけました。仕様側に戻すか確認しましょう。」
+   - **裏方で確認された事実（Q9 の実証）**:
+     - `targets/python/generated/calc_pkg/lexer.py` にコメントを 1 行足しただけで、`plan` が **`[DIRTY] lexer -> manual edit detected (output hash mismatch)`** と即座に検知した。
+
+#### 参考：裏側で実際に動いていた中身（普段ユーザーが意識する必要はない部分）
+
+エージェントが裏方で扱う実物構成を覗くと、次のようになっています。
+
+- **共通の仕様（`specs/`）**: `constitution.md`（入出力・終了コードの共通契約）、`units/{lexer,parser,eval}.md`（ユニット仕様）、`conformance/cases.json`（例: `1 + 2 * 3` → `"7"`、`10 / (2 - 2)` → 終了コード 1 & stderr に `division by zero`）。
+- **ターゲットごとの設計書（`targets/go/` と `targets/python/`）**: `profile.md`（言語・固定ツール・デフォルト更新方式 `patch`）、`plan.json`（入力・依存・出力ファイルと検証コマンド）、`build.lock.json`（検証済みハッシュ・更新方式・`executor`・検証日時）。
+- **薄いビルドライバ（`tools/build.py`）**: **Python 標準ライブラリのみ、約 320 行、外部依存ゼロ**。エージェント（または開発者）が裏で叩く 3 コマンドは以下。
 
 ```bash
 # 1. 変更チェック（決定論的ハッシュ計算 → HIT / MISS / DIRTY を表示）
@@ -415,18 +430,6 @@ python3 tools/build.py verify --target all
 python3 tools/build.py lock --target go --mode clean --executor antigravity/proto-v1
 ```
 
-#### 実際に試して確認できたこと（2026-12-24 実施）
-
-1. **初回ビルド**: Go（`go vet` / `go test` / `go build`）と Python（`compileall` / `unittest`）の完全独立な 2 実装が共通テスト **17/17** を通過。確定後の `plan` では全 6 ユニットが **`[HIT]`**。
-2. **1ユニットだけ仕様を変更**: `specs/units/eval.md` に `overflow error` を追加し、`cases.json` にテストを 1 件追加。
-   - `plan` の結果は、両言語とも `lexer` / `parser` は **`[HIT]`** のまま、**`eval` だけが `[MISS] (specs changed)`**。
-   - 修正前の `verify` は期待どおり **17/18** で失敗。
-3. **`clean` と `patch` の混在更新（ADR 0009 の実証）**:
-   - Go の `eval` は **`clean`**（ゼロ再生成）、Python の `eval` は **`patch`**（局所更新）で対応。
-   - 両ターゲットとも **18/18 PASS** し、`build.lock.json` にそれぞれの方式（`clean` / `patch`）と `executor` が記録された。
-4. **生成コードの手編集を即検知（Q9 の実証）**:
-   - `targets/python/generated/calc_pkg/lexer.py` にコメントを 1 行足しただけで、`plan` が **`[DIRTY] lexer -> manual edit detected (output hash mismatch)`** と即座に警告。
-
 #### 試作して見つかった改善ヒント（Q8 へのフィードバック）
 
 - **テストだけ変わったときの `REVERIFY` 状態**: `cases.json` だけ更新したとき、ユニットの入力仕様に入っていないと `plan` が `[HIT]` に見えてしまう。「再生成は不要だが Layer 4 再検証が必要」と表す `REVERIFY` 状態の追加が自然。
@@ -437,27 +440,35 @@ python3 tools/build.py lock --target go --mode clean --executor antigravity/prot
 
 ### 4.2 実務プロジェクトでの実戦例（TessClone：幾何学アプリ）
 
-より複雑な実務ケースへの適用として、**90年代の商用レガシー幾何学作図・敷き詰め（Tessellation）アプリを現代の Web（Canvas / TypeScript）へ再実装するプロジェクト「TessClone」** に本アーキテクチャを適用しました（[フィールドレポート](meta/notes/2026-12-27-tessclone-field-report.md)・[続報](meta/notes/2026-12-28-tessclone-field-report-followup.md)）。
+より複雑な実戦ケースとして、**90年代の商用レガシー幾何学作図・敷き詰め（Tessellation）アプリ（ソースコード無し）を現代の Web へ再実装するプロジェクト「TessClone」** に本アーキテクチャを適用しました（[フィールドレポート](meta/notes/2026-12-27-tessclone-field-report.md)・[続報](meta/notes/2026-12-28-tessclone-field-report-followup.md)）。
 
-ソースコードが一切存在しない商用バイナリ（ブラックボックス）を対象に、Layer -1 から Layer 4 までを本格運用したことで、以下の強力な知見が得られました。
+このとき実際にユーザーが出した指示は、とてもシンプルに **「動かしながら同じように作って」** でした。細かな `specs/` や `lifting/` の構成は、エージェント側が裏で組み立てて回したものです。
 
-#### 実践で確認できた 4 つのポイント
+#### ユーザーから見た流れと、裏方で実際に起きたこと
 
-1. **ブラックボックス Oracle 型 Lifting（Layer -1 の実証）**
-   - ソースコードが読めなくても、エミュレータ上の UI 自動操作とスクリーンショット撮影（-1B）によって実挙動を集め、AI に仕様候補（-1C）を起こさせる流れが成立。
-   - 不明点を `lifting/backlog.md` に切り出し、**「対象外（DROP 予定）」を冒頭で明示** することで、AI の過剰な深掘り・探索の発散を効果的に抑えられました。
-2. **コアロジックと UI を分ける「2層検証（Two-Tier Verification）」**
-   - 対称群変換、Heesch 敷き詰め、マスター辺の変形規則、独自バイナリファイル形式といった **コア数学・データロジック** は、言語非依存 JSON の Conformance Test（`run-conformance.mjs`）で 100% 機械的に検証。
-   - 一方、Canvas 描画や UI はヘッドレスブラウザ撮影＋目視比較に切り離すことで、壊れやすい E2E 自動テストの保守沼を避けつつ、極めて高い信頼性を確保しました。
-3. **差分プローブとロールバックの安全性**
-   - 仕様を一気に書き換えるのではなく、「小さな Conformance テストケースを 1 つ追加（差分プローブ）」して挙動を確定させていく手法が非常に安定しました。
-   - 万が一 LLM のコード修正で予期しないデグレ（別ケースの破壊）が起きた場合は、無理に修正を重ねず **直前の検証済みコミットへ git で即座にロールバック** して仕切り直す運用が安全でした。
-4. **初期アンカー移行の現実解**
-   - ゼロからコードを生成するだけでなく、「既存の動くプロトタイプを初期アンカーとして `generated/` に取り込み、仕様書と Conformance Test で徐々に包囲・収束させる」手法が実用的であることが分かりました。
+1. **場面 1：「動かしながら同じように作って」**
+   - **ユーザー（実際の依頼）**: 既存のアプリを動かせる環境を示しつつ、「**動かしながら同じように作って**」と依頼。
+   - **裏方で起きたこと（ブラックボックス Oracle 型 Lifting ＋ 初期アンカー移行）**:
+     - ソースコードが無いため、エミュレータ（SheepShaver）上で UI を自動操作し、スクリーンショットや動作を採取（Layer -1B）。
+     - **1 回に 1 要素だけ変えて保存・読み込みを往復比較する「差分ラウンドトリップ・プローブ」** によって、独自バイナリ形式（`tsVWTess`）の細かい仕様まで特定した。
+     - 未確認領域は優先度・完了条件付きの `lifting/backlog.md` に切り出し、冒頭で **「対象外（印刷・旧式フォーマット・署名・登録など）」** を明示することで、探索の発散・深追いを防いだ。
+     - 最初に雑に動かした試作品（`v0.1.0-first-prototype`）は捨てず、**`targets/web-classic/generated/` の初期アンカーとして `build.lock.json` に固定**。その後、仕様・共通テストを整備して見つかった実バグ（表記取り違えや種数の不足など）を **1 ユニットずつ修正・再ロック** した。
 
-#### 実戦で見えてきた新たな検討課題（Side Questions）
+2. **場面 2：「やっぱりここは本家準拠に戻して」**
+   - **ユーザー（方針変更）**: 一度独自仕様にしていた挙動（Heesch 新規作成時の背景ガイド表示）を、やはり元アプリ準拠へ戻す判断。
+   - **裏方で起きたこと（`baseline/` と `divergences/` 分離の実証）**:
+     - 本家準拠（`specs/baseline/`）と独自改変（`specs/divergences/`）を物理ファイルで分けていたため、`divergences/` の 1 項目を削除し `baseline/` 側へ実機仕様（`HQ-01`）を昇格させるだけで、履歴も設計も汚さず綺麗に撤回できた。
 
-実務で回したからこそ、机上では気づかなかった運用課題も明確になり、[`meta/side-questions.md`](meta/side-questions.md) に記録されました。
+3. **場面 3：外に出しても問題ない形に整え、見た目まで確認する**
+   - **裏方で起きたこと（権利境界 × 2 層検証）**:
+     - **権利・再配布境界**: 実機バイナリ・抽出リソース・生スクリーンショット・実出力ファイル（`.tess`）は Git 管理外（`.gitignore`）に隔離。`specs/conformance/` には **100% 自作の合成テストベクター** のみをコミットし、権利配慮と回帰テスト（例: バイナリ形式 24/24 PASS）を両立した。
+     - **2 層検証（Layer 4A / 4B）**: 対称群・Heesch 29 種・マスター辺規則・ファイル形式などの **コア数学・データ契約** は `node tools/run-conformance.mjs` で機械的に合否判定（4A）。Canvas 描画や UI の見た目は、ゼロ依存の Headless Chrome（CDP＋標準 `WebSocket`）による撮影＋目視比較に切り離して確認した（4B）。
+
+#### 参考：裏側で動いていた最小構成と、実戦で見えた課題（Side Questions）
+
+裏側では、依存ゼロの最小構成（`lifting/triage.yaml`・`targets/web-classic/plan.yaml`・`build.lock.json`）で回していました（具体スキーマ例は [フィールドレポート 1.6 節](meta/notes/2026-12-27-tessclone-field-report.md) を参照）。
+
+実戦で回したからこそ、机上では気づかなかった運用課題も見つかり、[`meta/side-questions.md`](meta/side-questions.md) に記録されています。
 - **SQ-001**: `build.lock.json` への `executor`（実行ツール・モデル名）記録の徹底
 - **SQ-002**: `plan.yaml` の記述から Conformance ランナーを動的に駆動する共通インターフェイス
 - **SQ-003**: `triage.yaml` で採用した項目が仕様やテストに反映されているかの自動追跡検査
