@@ -18,7 +18,7 @@ flowchart LR
     U["ユーザー (自然言語依頼・要所の承認のみ)"]
     M1["1. ゼロから作る (Greenfield)"]
     M2["2. ソースからFork (White-box Lifting)"]
-    M3["3. 既存アプリの挙動参照 (Black-box / TessClone型)"]
+    M3["3. 既存アプリの挙動参照 (Black-box / Case A 型)"]
     M4["4. UIプロトタイピング先行 (探索 -> アンカー移行)"]
     LOOP["共通の日常ループ: 仕様更新 -> 差分更新 -> 外部検証 -> ロック"]
 

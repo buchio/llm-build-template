@@ -30,7 +30,7 @@
 
 ## 主なドキュメント
 
-- **[GUIDE.md](GUIDE.md)** — エージェント裏方モデル・技術解説・実例（`llm-build-proto` / TessClone 知見）・利用方法を平易にまとめた総合ガイド（定期更新対象）
+- **[GUIDE.md](GUIDE.md)** — エージェント裏方モデル・技術解説・実例（`llm-build-proto` / 非公開アプリ実戦知見）・利用方法を平易にまとめた総合ガイド（定期更新対象）
 - [AGENTS.md](AGENTS.md) — エージェント向けの読み込み境界・`meta/` 書き出し必須ルール・`GUIDE.md` 定期更新ルール
 - [meta/README.md](meta/README.md) — メタ設計・ADR（0001〜0011）・RFC・Side Questions・調査メモの索引
 - [meta/architecture.md](meta/architecture.md) — エージェント入口モデルと Layer -1〜4 の全体メタ構造

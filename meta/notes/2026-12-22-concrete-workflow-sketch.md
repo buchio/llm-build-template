@@ -3,7 +3,7 @@
 > **日時**: 2026-12-22  
 > **ステータス**: ドラフト（現時点の ADR / RFC を前提とした想定手順。未確定要素を含む）  
 > **前提**: [architecture.md](../architecture.md), [ADR 0001〜0007](../decisions/), [RFC 0001](../rfcs/0001-open-questions.md)  
-> **追補（2026-12-28）**: 作成後に `origin/main` で [ADR 0003](../decisions/0003-two-tier-idempotency.md)・[ADR 0004](../decisions/0004-reverse-spec-lifting-and-triage.md)（Hard Fork のみ・Phase 5 は対象外）・[ADR 0008](../decisions/0008-domain-agnostic-template-and-target-verification-profile.md)・[ADR 0009](../decisions/0009-flexible-regeneration-with-rebuildability-invariant.md)（Q2 解決）・[ADR 0010](../decisions/0010-spec-format-delegation-and-minimal-layer0-contract.md)（Q3 解決）が確定済み。また「ユーザーはテンプレ内部を知らず自然言語で依頼するだけ」の視点に立った続編（TessClone 型・UI プロトタイピング先行を含む）は [2026-12-28-user-facing-agent-workflow.md](2026-12-28-user-facing-agent-workflow.md) を参照。旧メモ内の未決論点 Q15 は `origin/main` で権利関係に採番されたため、起動方式等の論点は **Q16** に繰り下げた。
+> **追補（2026-12-28）**: 作成後に `origin/main` で [ADR 0003](../decisions/0003-two-tier-idempotency.md)・[ADR 0004](../decisions/0004-reverse-spec-lifting-and-triage.md)（Hard Fork のみ・Phase 5 は対象外）・[ADR 0008](../decisions/0008-domain-agnostic-template-and-target-verification-profile.md)・[ADR 0009](../decisions/0009-flexible-regeneration-with-rebuildability-invariant.md)（Q2 解決）・[ADR 0010](../decisions/0010-spec-format-delegation-and-minimal-layer0-contract.md)（Q3 解決）が確定済み。また「ユーザーはテンプレ内部を知らず自然言語で依頼するだけ」の視点に立った続編（ブラックボックス参照型・UI プロトタイピング先行を含む）は [2026-12-28-user-facing-agent-workflow.md](2026-12-28-user-facing-agent-workflow.md) を参照。旧メモ内の未決論点 Q15 は `origin/main` で権利関係に採番されたため、起動方式等の論点は **Q16** に繰り下げた。
 
 ## 1. 全体像：開発者の立ち位置
 
