@@ -39,7 +39,7 @@
 - **発生コンテキスト**: 非公開ケース A の `ADOPT` 昇格運用
 - **疑問 / アイデア**: 「`ADOPT` 判定したのに `specs/` に未反映」「`lifting/observed/` の未仕分け項目が誤って参照された」を機械検出する軽量リンタ（あるいは Layer 4 チェック）が有効ではないか。
 - **ステータス**: `open`
-- **メモ / 参照先**: 2026-12-28 の一括棚卸しで `triage.yaml` への一部項目未登録および `observed/` の旧版注記残存が実際に発生（[followup report](notes/2026-12-28-blackbox-app-field-report-followup.md)）。
+- **メモ / 参照先**: 2026-12-28 の一括棚卸しで `triage.yaml` への一部項目未登録および `observed/` の旧版注記残存が発生（[followup report](notes/2026-12-28-blackbox-app-field-report-followup.md)）。2027-01-02 にも参考リファレンス文書の旧説明（Z 順・矢印形状・辺規則順・旧ビット仕様）残存が再発（[part 3](notes/2027-01-02-blackbox-app-field-report-part3.md)）。
 
 ### SQ-004: 既存プロトタイプからの「初期アンカー移行」手順のテンプレート化
 - **日時**: 2026-12-27
@@ -68,3 +68,24 @@
 - **疑問 / アイデア**: 手動定数の更新忘れを防ぐため、`build.lock.json` の短縮ハッシュ・更新時刻・`executor` をターゲット成果物（Web ステータスバー / CLI `--version`）へ反映・整合チェックする規約を持つべきか。
 - **ステータス**: `open`
 - **メモ / 参照先**: [rfcs/0001-open-questions.md](rfcs/0001-open-questions.md) Q8 に関連。
+
+### SQ-008: Git 外隔離「実コーパス＋Side-by-Side 比較」の Layer 4B 標準パターン化
+- **日時**: 2027-01-02
+- **発生コンテキスト**: 非公開ケース A の実作品コーパス互換検証（[part 3](notes/2027-01-02-blackbox-app-field-report-part3.md)）
+- **疑問 / アイデア**: 合成 Conformance ベクターが全通過していても、実コーパスでは未観測ビット・旧版互換・破損ノード等の盲点が大量に見つかる。著作権境界を守ってリポジトリ外に隔離した実コーパスと Oracle 出力の Side-by-Side コンタクトシート比較を、Layer 4B の推奨ワークフローとして整理すべきか。
+- **ステータス**: `open`
+- **メモ / 参照先**: [2027-01-02-blackbox-app-field-report-part3.md](notes/2027-01-02-blackbox-app-field-report-part3.md)
+
+### SQ-009: Layer 0 の自己完結性（Self-Containment）チェックリスト
+- **日時**: 2027-01-02
+- **発生コンテキスト**: 非公開ケース A の他プラットフォーム実装に向けたドキュメント同期（[part 3](notes/2027-01-02-blackbox-app-field-report-part3.md)）
+- **疑問 / アイデア**: 「`specs/` 単体（既存 `targets/` や Oracle 非参照）で再実装できるか？」を点検するチェックリスト（座標系規約・描画定数/アルファ/Z 順・ヒット判定優先順・正典シードデータ表・初期要素と通常要素の共通モデル）を設けるべきか。
+- **ステータス**: `open`
+- **メモ / 参照先**: [decisions/0009](decisions/0009-flexible-regeneration-with-rebuildability-invariant.md) / [decisions/0010](decisions/0010-spec-format-delegation-and-minimal-layer0-contract.md) に関連。
+
+### SQ-010: 摂動・不変条件ベース Conformance テストの推奨パターン
+- **日時**: 2027-01-02
+- **発生コンテキスト**: 非公開ケース A のプリセット群ペアリング検証（[part 3](notes/2027-01-02-blackbox-app-field-report-part3.md)）
+- **疑問 / アイデア**: 静的データ表の一致検証に加え、幾何・物理・数学系仕様では「合成摂動を入力して対称性・連続性・閉合誤差などの不変条件を確認する」テストを Layer 4 の定番パターンとしてテンプレート文書で推奨するか。
+- **ステータス**: `open`
+- **メモ / 参照先**: [2027-01-02-blackbox-app-field-report-part3.md](notes/2027-01-02-blackbox-app-field-report-part3.md)
