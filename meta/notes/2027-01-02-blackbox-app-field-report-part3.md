@@ -45,6 +45,17 @@
 - 初期生成オブジェクトだけを通常図形と別の描画・選択パスにしていた結果、編集点表示フラグの誤 OFF やアクティブコピー非追従（中央コピーにしか編集点が出ない）といった大きな UX 乖離が生じた。
 - テンプレート的な原則: **アプリが自動生成する初期要素・プリセット要素も、スケルトン・選択ハイライト・ヒット判定優先順・編集ハンドル追従の契約を通常オブジェクトと共通化する。**
 
+### 1.6 失敗事例: 「Spec-as-Source」を `AGENTS.md` に書いていても起きた 2 種の形骸化
+- ケース A では最初から `AGENTS.md` に「`specs/` → `targets/*/generated/` の順に更新する」と明記していたにもかかわらず、運用中に以下の **2 パターンで規律が緩んだ**:
+  1. **「小さなプリセット／見た目微調整だから」と Layer 0 をスキップ**: デモプリセットの作り直しで `specs/divergences/` を更新せず `targets/*/generated/` だけを直接修正してしまった（直後の削除で解消したものの、本質的な逸脱）。
+  2. **`specs/` と `targets/*/generated/` の並列編集（同時ターン編集）**: 効率化のための並列ツール呼び出し習慣により、Layer 0 を確定させる前に生成物と同一ターンで同時編集し、「先に仕様を更新してから適用する」因果順序が崩れた。
+- **ケース A で実施した再発防止（`AGENTS.md` 強化）**:
+  - 対象範囲を「仕様変更」だけでなく **振る舞い・見た目・スタイル・データ形式・UI 導線の修正・追加・削除（バグ修正や微調整を含む）** と明文化し、例外を「仕様変更ゼロの純粋なリファクタ／タイポ修正」のみに限定。
+  - **並列編集の明確な禁止**: `specs/` と `targets/*/generated/` を同一ターンで並列編集しない。
+  - **不具合修正時の振り返り**: 原因が `specs/` に未明記だった前提・制約に起因する場合、修正コードだけでなく `specs/baseline/`（可能なら `specs/conformance/`）へ必ず追記する。
+  - **コミット／最終応答での明記義務**: 更新した Layer 0 ファイル（または「仕様変更なし」の根拠）を毎回明示する。
+- **重要な教訓**: プロンプト／ルール文書に「原則」と書くだけでは、LLM エージェントは並列実行最適化や「軽微な修正」バイアスによって容易にバイパスする。**具体的な禁止事項（並列編集禁止）・報告義務・理想的には機械ゲート（→ [SQ-011](../side-questions.md)）とセットで強制する必要がある。**
+
 ---
 
 ## 2. 実践で見えた追加ギャップ・論点
@@ -57,12 +68,14 @@
    - データ表だけでなく「摂動後の不変条件検証」を Conformance の定番パターンとして紹介する価値がある。
 4. **`SQ-003`（トレーサビリティ検査）の再発事例**
    - 今回も参考リファレンス文書に旧説明（Z 順・矢印形状・辺規則順・旧ビット仕様）が残り、一括同期時まで気づけなかった。`specs/` ⇔ `lifting/` の軽量差分チェックの有用性が改めて実証された。
+5. **Layer 0 先行変更（並列編集禁止）の機械ゲート化（→ [SQ-011](../side-questions.md)）**
+   - 文章ルールだけでは「微調整スキップ」「同一ターン並列編集」を防ぎきれなかった。pre-commit や CI で「`targets/*/generated/` が変わったのに `specs/` も `[no-spec-change]` 根拠も無い」状態を検知できるかが論点。
 
 ---
 
 ## 3. 関連ドキュメント
 - [2026-12-27-blackbox-app-field-report.md](2026-12-27-blackbox-app-field-report.md)
 - [2026-12-28-blackbox-app-field-report-followup.md](2026-12-28-blackbox-app-field-report-followup.md)
-- [../side-questions.md](../side-questions.md)（SQ-003, SQ-008, SQ-009, SQ-010）
+- [../side-questions.md](../side-questions.md)（SQ-003, SQ-005, SQ-008, SQ-009, SQ-010, SQ-011）
 - [../decisions/0009-flexible-regeneration-with-rebuildability-invariant.md](../decisions/0009-flexible-regeneration-with-rebuildability-invariant.md)
 - [../decisions/0010-spec-format-delegation-and-minimal-layer0-contract.md](../decisions/0010-spec-format-delegation-and-minimal-layer0-contract.md)

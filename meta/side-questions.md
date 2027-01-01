@@ -53,7 +53,7 @@
 - **発生コンテキスト**: 非公開ケース A 側 `AGENTS.md` と `llm-build-template/AGENTS.md` の差分比較
 - **疑問 / アイデア**: ケース A で有効に機能した 5 つの厳守ルール（コンテキスト局所化 / Spec-as-Source 順守 / 決定と観測の分離 / ブラックボックス著作権境界 / 外部決定論的検証）を `llm-build-template/AGENTS.md` にも標準ルールとして取り込むか。
 - **ステータス**: `open`
-- **メモ / 参照先**: [field report](notes/2026-12-27-blackbox-app-field-report.md)
+- **メモ / 参照先**: [field report](notes/2026-12-27-blackbox-app-field-report.md)。2027-01-02 に「微調整スキップ」「`specs/` と `generated/` の並列編集」という形骸化が発生し、禁止事項＋報告義務を明文化した（[part 3 §1.6](notes/2027-01-02-blackbox-app-field-report-part3.md)）。
 
 ### SQ-006: `specs/` の説明・由来修正による不要な `inputHash` 変動の扱い
 - **日時**: 2026-12-28
@@ -89,3 +89,10 @@
 - **疑問 / アイデア**: 静的データ表の一致検証に加え、幾何・物理・数学系仕様では「合成摂動を入力して対称性・連続性・閉合誤差などの不変条件を確認する」テストを Layer 4 の定番パターンとしてテンプレート文書で推奨するか。
 - **ステータス**: `open`
 - **メモ / 参照先**: [2027-01-02-blackbox-app-field-report-part3.md](notes/2027-01-02-blackbox-app-field-report-part3.md)
+
+### SQ-011: Layer 0 先行変更（並列編集禁止）の機械ゲート化
+- **日時**: 2027-01-02
+- **発生コンテキスト**: 非公開ケース A で「`AGENTS.md` に原則を書いても微調整スキップ・同一ターン並列編集が発生した」失敗（[part 3 §1.6](notes/2027-01-02-blackbox-app-field-report-part3.md)）
+- **疑問 / アイデア**: 文章上のルールだけでなく、`targets/*/generated/` を変更するコミット／PR で `specs/` 差分または明示的な `[no-spec-change]` 宣言を要求する軽量チェック（pre-commit / CI / agent hook）および、エージェントが Layer 0 完了前に生成物へ触れないようガードする仕組みをテンプレートへ組み込むべきか。
+- **ステータス**: `open`
+- **メモ / 参照先**: `SQ-005` / [2027-01-02-blackbox-app-field-report-part3.md](notes/2027-01-02-blackbox-app-field-report-part3.md)
