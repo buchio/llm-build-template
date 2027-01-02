@@ -95,4 +95,19 @@
 - **発生コンテキスト**: 非公開ケース A で「`AGENTS.md` に原則を書いても微調整スキップ・同一ターン並列編集が発生した」失敗（[part 3 §1.6](notes/2027-01-02-blackbox-app-field-report-part3.md)）
 - **疑問 / アイデア**: 文章上のルールだけでなく、`targets/*/generated/` を変更するコミット／PR で `specs/` 差分または明示的な `[no-spec-change]` 宣言を要求する軽量チェック（pre-commit / CI / agent hook）および、エージェントが Layer 0 完了前に生成物へ触れないようガードする仕組みをテンプレートへ組み込むべきか。
 - **ステータス**: `open`
-- **メモ / 参照先**: `SQ-005` / [2027-01-02-blackbox-app-field-report-part3.md](notes/2027-01-02-blackbox-app-field-report-part3.md)
+- **メモ / 参照先**: `SQ-005` / [2027-01-02-blackbox-app-field-report-part3.md](notes/2027-01-02-blackbox-app-field-report-part3.md)。続く 6 連続 PR（#2〜#7）ではルール運用のみで逸脱ゼロを達成（[part 4 §1.1](notes/2027-01-02-blackbox-app-field-report-part4.md)）。
+
+### SQ-012: 公開プレビュー形式＋埋め込みメタデータ方式の標準パターン化
+- **日時**: 2027-01-02
+- **発生コンテキスト**: 非公開ケース A の標準保存形式刷新（独自 JSON → 名前空間付き `<metadata>` + CDATA JSON 埋め込み SVG、レガシー形式は読込専用、[part 4 §1.2](notes/2027-01-02-blackbox-app-field-report-part4.md)）
+- **疑問 / アイデア**: 編集系アプリにおける「プレビュー可能な公開形式＋埋め込みメタデータ（`DOMParser` 安全読込・クリーン出力トグル・DOM 非依存の純粋ユニットによる Conformance 往復検証）」をテンプレートの推奨設計パターン（またはガイド記事）としてまとめるべきか。
+- **ステータス**: `open`
+- **メモ / 参照先**: [2027-01-02-blackbox-app-field-report-part4.md](notes/2027-01-02-blackbox-app-field-report-part4.md)
+
+### SQ-013: 静的 Web ターゲットの公開ゲート・モバイル実機検証チェックリスト
+- **日時**: 2027-01-02
+- **発生コンテキスト**: 非公開ケース A の GitHub Pages 公開および iPhone / 低身長画面での実測検証（[part 4 §1.4](notes/2027-01-02-blackbox-app-field-report-part4.md)）
+- **疑問 / アイデア**: 静的 Web ターゲット向けに、① CI デプロイ前検証ゲート直結（成果物のみ配信）、② 固定高バー破綻・スクロールバー幅・ダイアログページング、③ iOS Safari `-webkit-user-select` / `-webkit-touch-callout` 抑止、④ 単指仮操作とマルチタッチの衝突ロールバック、`pointercancel` 処理、⑤ `Web Share API` 段階導入、をまとめた非拘束チェックリストを `GUIDE.md` 等へ追加するか。
+- **ステータス**: `open`
+- **メモ / 参照先**: [2027-01-02-blackbox-app-field-report-part4.md](notes/2027-01-02-blackbox-app-field-report-part4.md)
+

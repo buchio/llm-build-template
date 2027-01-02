@@ -33,6 +33,7 @@
   - [2026-12-27-blackbox-app-field-report.md](notes/2026-12-27-blackbox-app-field-report.md)
   - [2026-12-28-blackbox-app-field-report-followup.md](notes/2026-12-28-blackbox-app-field-report-followup.md)
   - [2027-01-02-blackbox-app-field-report-part3.md](notes/2027-01-02-blackbox-app-field-report-part3.md)
+  - [2027-01-02-blackbox-app-field-report-part4.md](notes/2027-01-02-blackbox-app-field-report-part4.md)
   - [2026-12-28-user-facing-agent-workflow.md](notes/2026-12-28-user-facing-agent-workflow.md)
 
 ## ドキュメント運用ルール
